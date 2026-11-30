@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261019194516 -->
+<!DOCTYPE html><!-- v20261130082738 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -333,7 +333,7 @@ const C={
   panel:"#ffffff",panelAlt:"#f1f5f9",border:"#e2e8f0",
   white:"#ffffff",silver:"#cbd5e1",red:"#334155"
 };
-const F="'Inter','Segoe UI',system-ui,sans-serif";
+const F="'Futura BT','Futura','Century Gothic','Trebuchet MS',sans-serif";
 function fetchScheduling(){
   const url=`https://docs.google.com/spreadsheets/d/${SCHED_ID}/gviz/tq?tqx=out:csv&tq=select+A,B,C,D&sheet=2026`;
   return fetch(url,{cache:"no-store"})
@@ -687,6 +687,9 @@ function extractMonthData(labelList,hasBonham){
       const total=obs+rr+p2;
       return total>0?total:null;
     })(),
+    rrTotal:(()=>{const v=labelMap[norm("Total Number of Recall Ready")];return v!=null?num(v):null;})(),
+    p2Total:(()=>{const v=labelMap[norm("Total Number of Phase 2")];return v!=null?num(v):null;})(),
+    rrP2Sched:(()=>{const a=labelMap[norm("Total Number of Recall Ready")],b=labelMap[norm("Total Number of Phase 2")];if(a==null&&b==null)return null;return (num(a)||0)+(num(b)||0);})(),
     totalRec:num(get("Total Treatment Recommended from All Exam Types  (NP/OBS/RR/2 + All TCs)")),
     tcSds,tcTrc,tcTable,
     remote:remote.length?remote:[{location:"Denison",recommended:0,started:0,conversion:0,goal:70},{location:"Gainesville",recommended:0,started:0,conversion:0,goal:70}],
@@ -1029,7 +1032,7 @@ function CollectionsTab({month,allFin,savePending}){
   );
 
   if(editing)return h("div",null,
-    h(SH,{label:"Collections — Data Entry",color:C.green,month:month,section:"collections"}),
+    h(SH,{label:"Collections — Data Entry",color:C.royal,month:month,section:"collections"}),
     h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:24,maxWidth:900}},
       h("div",{style:{background:C.panel,border:"1px solid "+C.border,borderRadius:12,padding:"28px 30px",boxShadow:"0 2px 8px rgba(0,48,135,0.07)"}},
         h("p",{style:{color:C.subtext,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.12em",margin:"0 0 20px",fontFamily:F}},"Collection Summary"),
@@ -1044,7 +1047,7 @@ function CollectionsTab({month,allFin,savePending}){
           h("p",{style:{color:C.muted,fontSize:10,fontFamily:F,margin:"0 0 5px"}},"Collection Summary + Sunbit Deposit − Sunbit Production"),
           h("div",{style:{border:"1px solid "+C.border,borderRadius:8,padding:"10px 14px",background:C.panelAlt,display:"flex",alignItems:"center",gap:6}},
             h("span",{style:{color:C.muted,fontSize:15,fontFamily:F}},"$"),
-            h("span",{style:{color:C.green,fontSize:18,fontWeight:700,fontFamily:F}},
+            h("span",{style:{color:C.royal,fontSize:18,fontWeight:700,fontFamily:F}},
               (()=>{
                 const toN=v=>parseFloat(String(v||"").replace(/[$,]/g,""))||0;
                 const t=toN(form.collectionSummary1)+toN(form.sunbitDeposit)-toN(form.sunbitProduction)-toN(form.orthoFiFees);
@@ -1068,7 +1071,7 @@ function CollectionsTab({month,allFin,savePending}){
 
   // Display view
   return h("div",null,
-    h(SH,{label:"Collections",color:C.green,month:month,section:"collections"}),
+    h(SH,{label:"Collections",color:C.royal,month:month,section:"collections"}),
     h("div",{style:{display:"flex",justifyContent:"flex-end",marginBottom:16}},
       h("button",{onClick:startEdit,style:{background:C.royal,color:C.white,border:"none",borderRadius:8,padding:"10px 22px",fontSize:12,fontWeight:700,fontFamily:F,cursor:"pointer"}},d?"✏ Edit Data":"＋ Enter Data")
     ),
@@ -1087,20 +1090,20 @@ function CollectionsTab({month,allFin,savePending}){
           h("p",{style:{color:d.collectionTotal?C.orange:C.muted,fontSize:52,fontWeight:900,margin:0,lineHeight:1,fontFamily:F}},fmt(d.collectionTotal)),
           h("p",{style:{color:C.muted,fontSize:10,fontFamily:F,margin:"8px 0 0"}},"Summary + Sunbit Deposit − Sunbit Production − OrthoFi Fees")
         ),
-        h("div",{style:{background:C.panel,border:"1px solid "+C.border,borderTop:"4px solid "+C.navy,borderRadius:10,padding:"24px 28px",boxShadow:"0 2px 8px rgba(0,48,135,0.07)",display:"flex",flexDirection:"column",justifyContent:"center"}},
+        h("div",{style:{background:C.panel,border:"1px solid "+C.border,borderTop:"4px solid "+C.royal,borderRadius:10,padding:"24px 28px",boxShadow:"0 2px 8px rgba(0,48,135,0.07)",display:"flex",flexDirection:"column",justifyContent:"center"}},
           h("p",{style:{color:C.subtext,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.12em",margin:"0 0 8px",fontFamily:F}},"Collection Goal"),
-          h("p",{style:{color:d.collectionGoal?C.navy:C.muted,fontSize:52,fontWeight:900,margin:0,lineHeight:1,fontFamily:F}},fmt(d.collectionGoal)),
+          h("p",{style:{color:d.collectionGoal?C.royal:C.muted,fontSize:52,fontWeight:900,margin:0,lineHeight:1,fontFamily:F}},fmt(d.collectionGoal)),
           (()=>{
             const tot=parseFloat((d.collectionTotal||"0").replace(/[$,]/g,""))||0;
             const goal=parseFloat((d.collectionGoal||"0").replace(/[$,]/g,""))||0;
             if(!tot||!goal)return h("p",{style:{color:C.muted,fontSize:10,fontFamily:F,margin:"8px 0 0"}},"Enter data to see variance");
             const diff=tot-goal;
-            const col=diff>=0?C.orange:C.navy;
+            const col=diff>=0?C.orange:C.royal;
             return h("p",{style:{color:col,fontSize:13,fontWeight:700,fontFamily:F,margin:"8px 0 0"}},(diff>=0?"+":"")+"$"+Math.abs(diff).toLocaleString("en-US",{minimumFractionDigits:2})+(diff>=0?" above goal":" below goal"));
           })()
         )
       ),
-      h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:14,marginBottom:24}},
+      h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr 1fr",gap:14,marginBottom:24}},
         h("div",{style:{background:C.panelAlt,border:"1px solid "+C.border,borderRadius:8,padding:"14px 16px"}},
           h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",margin:"0 0 5px",fontFamily:F}},"Collection Summary"),
           h("p",{style:{color:C.muted,fontSize:9,margin:"0 0 6px",fontFamily:F}},"Before adjustments"),
@@ -1111,12 +1114,12 @@ function CollectionsTab({month,allFin,savePending}){
           h("p",{style:{color:C.muted,fontSize:9,margin:"0 0 6px",fontFamily:F}},"Deducted from summary"),
           h("p",{style:{color:d.orthoFiFees?C.orange:C.muted,fontSize:22,fontWeight:900,margin:0,fontFamily:F}},fmt(d.orthoFiFees))
         ),
-        h("div",{style:{background:C.panelAlt,border:"1px solid "+C.border,borderLeft:"3px solid "+C.navy,borderRadius:8,padding:"14px 16px"}},
+        h("div",{style:{background:C.panelAlt,border:"1px solid "+C.border,borderLeft:"3px solid "+C.royal,borderRadius:8,padding:"14px 16px"}},
           h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",margin:"0 0 5px",fontFamily:F}},"Sunbit Production"),
           h("p",{style:{color:C.muted,fontSize:9,margin:"0 0 6px",fontFamily:F}},"Deducted from summary"),
           h("p",{style:{color:d.sunbitProduction?C.orange:C.muted,fontSize:22,fontWeight:900,margin:0,fontFamily:F}},fmt(d.sunbitProduction))
         ),
-        h("div",{style:{background:C.panelAlt,border:"1px solid "+C.border,borderLeft:"3px solid "+C.green,borderRadius:8,padding:"14px 16px"}},
+        h("div",{style:{background:C.panelAlt,border:"1px solid "+C.border,borderLeft:"3px solid "+C.royal,borderRadius:8,padding:"14px 16px"}},
           h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",margin:"0 0 5px",fontFamily:F}},"Sunbit Deposit"),
           h("p",{style:{color:C.muted,fontSize:9,margin:"0 0 6px",fontFamily:F}},"Added back to collection summary"),
           h("p",{style:{color:d.sunbitDeposit?C.orange:C.muted,fontSize:22,fontWeight:900,margin:0,fontFamily:F}},fmt(d.sunbitDeposit))
@@ -1128,11 +1131,16 @@ function CollectionsTab({month,allFin,savePending}){
           h("p",{style:{color:C.orange,fontSize:13,fontWeight:700,fontFamily:F,margin:0}},"Total Past Due: "+(totalPastDue>0?"$"+totalPastDue.toLocaleString("en-US",{minimumFractionDigits:2}):"--"))
         ),
         h("div",{style:{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:12}},
-          ...[["0–10 Days",d.due0_10,C.orange],["11–30 Days",d.due11_30,C.royal],["31–60 Days",d.due31_60,C.blue],["61–90 Days",d.due61_90,C.navy],["90+ Days",d.due90plus,C.purple]].map(function(row){
+          ...[["0–10 Days",d.due0_10,C.royal,"1.00%","$2,875"],["11–30 Days",d.due11_30,C.royal,"0.75%","$2,156"],["31–60 Days",d.due31_60,C.royal,"0.50%","$1,438"],["61–90 Days",d.due61_90,C.royal,"0.50%","$1,438"],["90+ Days",d.due90plus,C.royal,"0.25%","$719"]].map(function(row){
             const val=fmt(row[1]);
             return h("div",{key:row[0],style:{background:C.panelAlt,border:"1px solid "+C.border,borderTop:"3px solid "+row[2],borderRadius:8,padding:"14px 16px"}},
               h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",margin:"0 0 6px",fontFamily:F}},row[0]),
-              h("p",{style:{color:val==="--"?C.muted:row[2],fontSize:22,fontWeight:900,margin:0,fontFamily:F}},val)
+              h("p",{style:{color:val==="--"?C.muted:row[2],fontSize:22,fontWeight:900,margin:0,fontFamily:F}},val),
+              h("div",{style:{marginTop:8,paddingTop:6,borderTop:"1px dashed "+C.border}},
+                h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.08em",margin:"0 0 2px",fontFamily:F}},"Benchmark"),
+                h("p",{style:{color:C.orange,fontSize:13,fontWeight:800,margin:0,fontFamily:F}},row[4]),
+                h("p",{style:{color:C.muted,fontSize:10,margin:"1px 0 0",fontFamily:F}},row[3]+" of production")
+              )
             );
           })
         )
@@ -1173,7 +1181,7 @@ function SpecialAnnouncements(){
         :h("p",{style:{color:C.muted,fontSize:11,fontFamily:F,margin:0,fontStyle:"italic"}},"No announcements — click '+ Add note' to add one")
   );
 }
-const SECTIONS=[{id:"overview",label:"KPIs"},{id:"exams",label:"Exam Outcomes"},{id:"tc",label:"TC Performance",locked:true,pin:"1219"},{id:"collections",label:"Collections",locked:true,pin:"9715"},{id:"financial",label:"Financial",locked:true},{id:"ytd",label:"YTD Performance"},{id:"trends",label:"Trends"}];
+const SECTIONS=[{id:"overview",label:"KPIs"},{id:"exams",label:"Exam Outcomes"},{id:"tc",label:"TC Performance",locked:true,pin:"1219"},{id:"collections",label:"Collections",locked:true,pin:"9715"},{id:"financial",label:"Financial",locked:true},{id:"ytd",label:"YTD Performance"},{id:"weekly",label:"Weekly"}];
 const FIN_PIN="9855";
 const SHEET_TABS=[
   {key:"January",tab:"Jan '26",hasBonham:false,examRow:7,mo:0},
@@ -1349,6 +1357,100 @@ function SH({label,color,month,section}){
   );
 }
 
+const WEEKLY_KEY="ao_weekly_2026";
+function collTotalNum(m){
+  try{var c=JSON.parse(localStorage.getItem("ao_coll_2026")||"{}");var mo=c[m];if(!mo)return 0;
+    return (parseFloat(mo.summary||0)||0)+(parseFloat(mo.sunbitDeposit||0)||0)-(parseFloat(mo.sunbitProd||0)||0)-(parseFloat(mo.orthofiFees||0)||0);}catch(e){return 0;}
+}
+function eowSnapshot(m,allData,allFin){
+  var d=allData[m]||{},f=allFin[m]||{};
+  var sds=d.totalSameDay||0,eom=d.eomConverted||0,pend=parseInt(f.pendingStarts||0)||0,ded=parseInt(f.deductions||0)||0;
+  return {starts:sds+eom+pend-ded,sds:sds,eom:eom,pend:pend,ded:ded,rg:parseInt(f.rgCount||0)||0,
+    newKept:d.newKeptCount||0,newNot:d.newNotKept||0,obsKept:d.totalObsCompleted||0,obsNot:d.obsNotKept||0,coll:collTotalNum(m)};
+}
+function EowBar({month,allData,allFin,weekly,setWeekly}){
+  var wk=weekly[month]||{};
+  var firstOpen=1;while(firstOpen<5&&wk[firstOpen])firstOpen++;
+  const [sel,setSel]=useState(firstOpen);
+  useEffect(function(){setSel(firstOpen);},[month,Object.keys(wk).length]);
+  var submit=function(){
+    var next={...weekly};var mo={...(next[month]||{})};
+    mo[sel]={savedAt:new Date().toISOString(),snap:eowSnapshot(month,allData,allFin)};
+    next[month]=mo;setWeekly(next);
+    try{localStorage.setItem(WEEKLY_KEY,JSON.stringify(next));}catch(e){}
+  };
+  var clear=function(){
+    var next={...weekly};var mo={...(next[month]||{})};delete mo[sel];next[month]=mo;setWeekly(next);
+    try{localStorage.setItem(WEEKLY_KEY,JSON.stringify(next));}catch(e){}
+  };
+  var done=wk[sel];
+  var btn={fontSize:11,padding:"5px 12px",borderRadius:6,cursor:"pointer",fontFamily:F,fontWeight:700};
+  return h('div',{style:{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap",background:C.panelAlt,border:"1px solid "+C.border,borderRadius:8,padding:"8px 14px",marginBottom:12}},
+    h('span',{style:{color:C.subtext,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",fontFamily:F}},"End of Week"),
+    [1,2,3,4,5].map(function(w){var on=w===sel;return h('button',{key:w,onClick:function(){setSel(w);},style:{...btn,border:"1px solid "+(on?C.royal:C.border),background:on?C.royal:C.white,color:on?C.white:C.subtext,padding:"4px 10px"}},"Wk "+w+(wk[w]?" ✓":""));}),
+    h('button',{onClick:submit,style:{...btn,background:C.orange,color:C.white,border:"none"}},done?"Resubmit Week "+sel+" totals":"Submit Week "+sel+" EOW totals"),
+    done&&h('button',{onClick:clear,style:{...btn,background:"none",color:C.muted,border:"1px solid "+C.border,fontWeight:500}},"Clear"),
+    h('span',{style:{color:C.muted,fontSize:11,fontFamily:F}},done?"Saved "+new Date(done.savedAt).toLocaleString():"Saves this month's running totals; the weekly tab works out each week's change.")
+  );
+}
+function WeeklyTab({month,weekly}){
+  var wk=weekly[month]||{};
+  var weeks=[1,2,3,4,5];
+  var prev=function(w){for(var i=w-1;i>=1;i--){if(wk[i])return wk[i].snap;}return null;};
+  var delta=function(w,k){if(!wk[w])return null;var p=prev(w);return (wk[w].snap[k]||0)-(p?(p[k]||0):0);};
+  var money=function(v){return "$"+v.toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:0});};
+  var rows=[
+    {label:"Starts",k:"starts",section:true},
+    {label:"SDS",k:"sds"},{label:"EOM Converted",k:"eom"},{label:"Pending",k:"pend"},{label:"Deducted",k:"ded"},
+    {label:"RG Count",k:"rg",section:true},
+    {label:"New Exams Kept",k:"newKept",section:true},{label:"New Exams Not Kept",k:"newNot"},
+    {label:"OBS Kept",k:"obsKept"},{label:"OBS Not Kept",k:"obsNot"},
+    {label:"New Exam Kept %",pct:["newKept","newNot"],goal:85},{label:"OBS Kept %",pct:["obsKept","obsNot"],goal:85},
+    {label:"Collections",k:"coll",money:true,section:true}
+  ];
+  var val=function(r,w){
+    if(!wk[w])return null;
+    if(r.pct){var a=delta(w,r.pct[0]),b=delta(w,r.pct[1]);var t=a+b;return t>0?Math.round(a/t*1000)/10:null;}
+    return delta(w,r.k);
+  };
+  var last=null;for(var i=5;i>=1;i--){if(wk[i]){last=i;break;}}
+  var total=function(r){
+    if(last==null)return null;
+    if(r.pct){var s=wk[last].snap,t=(s[r.pct[0]]||0)+(s[r.pct[1]]||0);return t>0?Math.round((s[r.pct[0]]||0)/t*1000)/10:null;}
+    return wk[last].snap[r.k]||0;
+  };
+  var th={background:C.navy,color:C.white,padding:"10px 12px",textAlign:"center",fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.06em",borderBottom:"2px solid "+C.border,minWidth:80};
+  var cell=function(r,v){
+    if(v==null)return "—";
+    if(r.pct)return v+"%";
+    return r.money?money(v):v;
+  };
+  var colr=function(r,v){return (r.goal&&v!=null)?(v>=r.goal?C.navy:C.orange):C.text;};
+  return h('div',null,
+    h(SH,{label:"Weekly Results",color:C.orange,month:month,section:"weekly"}),
+    h('p',{style:{color:C.muted,fontSize:12,fontFamily:F,margin:"0 0 10px"}},"Each week is the change since the previous Submit EOW totals. Submit from the KPIs, Exam Outcomes or Collections tab at the end of each week."),
+    h('div',{style:{overflowX:"auto"}},
+      h('table',{style:{width:"100%",borderCollapse:"collapse",fontSize:12,fontFamily:F,minWidth:700}},
+        h('thead',null,h('tr',null,
+          h('th',{style:{...th,position:"sticky",left:0,textAlign:"left",minWidth:180,zIndex:2}},"METRIC"),
+          h('th',{style:{...th,minWidth:60}},"GOAL"),
+          weeks.map(function(w){return h('th',{key:w,style:th},"WEEK "+w,h('div',{style:{fontSize:9,fontWeight:400,opacity:0.8}},wk[w]?new Date(wk[w].savedAt).toLocaleDateString():"—"));}),
+          h('th',{style:th},"MONTH")
+        )),
+        h('tbody',null,rows.map(function(r,ri){
+          var bg=r.section?(ri%2===0?C.panelAlt:"#e8edf5"):ri%2===0?C.panel:C.panelAlt;
+          return h('tr',{key:r.label,style:{background:bg,borderBottom:"1px solid "+C.border}},
+            h('td',{style:{position:"sticky",left:0,background:bg,padding:"8px 14px",fontWeight:r.section?700:500,color:r.section?C.royal:C.text,borderRight:"2px solid "+C.border,zIndex:1}},r.label),
+            h('td',{style:{padding:"8px 12px",textAlign:"center",color:C.muted,fontWeight:600}},r.goal?r.goal+"%":"—"),
+            weeks.map(function(w){var v=val(r,w);return h('td',{key:w,style:{padding:"8px 12px",textAlign:"center",color:colr(r,v),fontWeight:r.goal&&v!=null?700:400}},cell(r,v));}),
+            (function(){var v=total(r);return h('td',{style:{padding:"8px 12px",textAlign:"center",fontWeight:700,color:colr(r,v)}},cell(r,v));})()
+          );
+        }))
+      )
+    )
+  );
+}
+
 function Dashboard(){
   const [month,setMonth]=useState(CURRENT_MONTH);
   const [section,setSection]=useState("overview");
@@ -1359,6 +1461,7 @@ function Dashboard(){
   const [error,setError]=useState(null);
   const [allFin,setAllFin]=useState(()=>{try{const s=localStorage.getItem(FIN_STORAGE_KEY);return s?JSON.parse(s):{}}catch(e){return{};}});
   const [schedData,setSchedData]=useState(null);
+  const [weekly,setWeekly]=useState(()=>{try{const s=localStorage.getItem(WEEKLY_KEY);return s?JSON.parse(s):{}}catch(e){return{};}});
   const savePending=(mo,pendingVal,overrideObj)=>{
     const base=allFin[mo]||{};
     const patch=overrideObj||{...(pendingVal!=null?{pendingStarts:pendingVal}:{}),savedAt:new Date().toISOString()};
@@ -1470,6 +1573,7 @@ function Dashboard(){
       h('button',{onClick:loadAll,style:{background:C.royal,color:C.white,border:"none",borderRadius:8,padding:"10px 22px",fontSize:13,fontFamily:F}},"↻ Retry")
     ),
     !loading&&d&&h('div',{style:{padding:"16px 28px",maxWidth:1500}},
+      (section==="overview"||section==="exams"||section==="collections")&&h(EowBar,{month,allData,allFin,weekly,setWeekly}),
       section==="overview"&&h('div',null,
         h(SH,{label:"KPIs",color:C.blue,month,section:"kpis"}),
         h('div',{style:{display:"grid",gridTemplateColumns:"1fr 1fr 1fr 1fr",gap:10,marginBottom:10}},
@@ -1559,7 +1663,7 @@ function Dashboard(){
         h('div',{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20,marginBottom:20}},
           h('div',{style:{background:C.panel,border:"1px solid "+C.border,borderTop:"4px solid "+C.blue,borderRadius:10,padding:"22px 28px",boxShadow:"0 2px 8px rgba(0,48,135,0.07)"}},
             h('p',{style:{color:C.subtext,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.12em",margin:"0 0 6px",fontFamily:F}},"NEW EXAMS"),
-            h('p',{style:{color:C.blue,fontSize:48,fontWeight:900,margin:"0 0 10px",fontFamily:F}},d.totalNewExams??"--"),
+            h('div',{style:{display:"flex",alignItems:"baseline",justifyContent:"space-between",margin:"0 0 10px"}},h('p',{style:{color:C.blue,fontSize:48,fontWeight:900,margin:0,fontFamily:F}},d.totalNewExams??"--"),h('span',{style:{color:C.muted,fontSize:12,fontWeight:700,fontFamily:F,letterSpacing:"0.06em"}},"NPE Goal: ",h('span',{style:{color:C.orange,fontSize:16,fontWeight:900}},"90"))),
             h('div',{style:{display:"grid",gridTemplateColumns:"1fr",gap:8,marginBottom:8}},
               h('div',{style:{background:C.panelAlt,borderRadius:7,padding:"10px 12px",border:"1px solid "+C.border}},
                 h('p',{style:{color:C.muted,fontSize:9,margin:"0 0 3px",textTransform:"uppercase",letterSpacing:"0.08em",fontFamily:F}},"Kept Rate"),
@@ -1580,7 +1684,10 @@ function Dashboard(){
           ),
           h('div',{style:{background:C.panel,border:"1px solid "+C.border,borderTop:"4px solid "+C.teal,borderRadius:10,padding:"22px 28px",boxShadow:"0 2px 8px rgba(0,48,135,0.07)"}},
             h('p',{style:{color:C.subtext,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.12em",margin:"0 0 6px",fontFamily:F}},"OBS / RR / P2"),
-            h('p',{style:{color:C.teal,fontSize:48,fontWeight:900,margin:"0 0 10px",fontFamily:F}},d.totalObsCompleted??"--"),
+            h('div',{style:{display:"flex",alignItems:"baseline",justifyContent:"space-between",margin:"0 0 10px"}},h('p',{style:{color:C.teal,fontSize:48,fontWeight:900,margin:0,fontFamily:F}},d.totalObsCompleted??"--"),h('div',{style:{textAlign:"right"}},
+                h('div',{style:{color:C.muted,fontSize:12,fontWeight:700,fontFamily:F,letterSpacing:"0.06em"}},"RR/P2 Goal: ",h('span',{style:{color:C.orange,fontSize:16,fontWeight:900}},"50")),
+                h('div',{style:{color:C.muted,fontSize:12,fontWeight:700,fontFamily:F,letterSpacing:"0.06em",marginTop:2}},"Sched: ",h('span',{style:{color:d.rrP2Sched==null?C.muted:(d.rrP2Sched>=50?C.navy:C.orange),fontSize:16,fontWeight:900}},d.rrP2Sched??"--"))
+              )),
             h('div',{style:{display:"grid",gridTemplateColumns:"1fr",gap:8,marginBottom:8}},
               h('div',{style:{background:C.panelAlt,borderRadius:7,padding:"10px 12px",border:"1px solid "+C.border}},
                 h('p',{style:{color:C.muted,fontSize:9,margin:"0 0 3px",textTransform:"uppercase",letterSpacing:"0.08em",fontFamily:F}},"Kept Rate"),
@@ -1672,13 +1779,14 @@ function Dashboard(){
             h('thead',null,
               h('tr',null,
                 h('th',{style:{position:"sticky",left:0,background:C.navy,color:C.white,padding:"10px 14px",textAlign:"left",fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.08em",zIndex:2,minWidth:180,borderBottom:"2px solid "+C.border}},"METRIC"),
+                h('th',{style:{background:C.navy,color:C.white,padding:"10px 12px",textAlign:"center",fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.06em",borderBottom:"2px solid "+C.border,minWidth:60}},"GOAL"),
                 MONTH_KEYS.filter(function(m){return allData[m];}).map(function(m){
                   return h('th',{key:m,style:{background:C.navy,color:C.white,padding:"10px 12px",textAlign:"center",fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.06em",borderBottom:"2px solid "+C.border,minWidth:90}},m.slice(0,3).toUpperCase());
                 })
               )
             ),
             h('tbody',null,[
-              {label:"STARTS",key:"totalSameDay",useMonth:true,section:true,fmt:function(v,m){var d=allData[m]||{};var f=(allFin&&allFin[m])||{};return (d.totalSameDay||0)+(d.eomConverted||0)+(parseInt(f.pendingStarts||0)||0)-(parseInt(f.deductions||0)||0);}},
+              {label:"STARTS",key:"totalSameDay",useMonth:true,section:true,goal:40,goalCount:true,fmt:function(v,m){var d=allData[m]||{};var f=(allFin&&allFin[m])||{};return (d.totalSameDay||0)+(d.eomConverted||0)+(parseInt(f.pendingStarts||0)||0)-(parseInt(f.deductions||0)||0);}},
               {label:"SDS Count",key:"totalSameDay",fmt:function(v){return v!=null?v:"--"}},
               {label:"SDS%",key:"sdsTotal",fmt:function(v){return v!=null?v+"%":"--"},goal:50},
               {label:"EOM Converted",key:"eomConverted",fmt:function(v){return v!=null?v:"--"}},
@@ -1687,13 +1795,19 @@ function Dashboard(){
               {label:"OBS/RR/P2 TRC%",key:"eomObsAll",fmt:function(v){return v!=null?v+"%":"--"},goal:70},
               {label:"Exam Show Rate",key:"examKeptAll",fmt:function(v){return v!=null?v+"%":"--"},goal:85,section:true},
               {label:"Exam Kept w/ Resched",key:"examKeptResched",fmt:function(v){return v!=null?v+"%":"--"},goal:85},
+              {label:"New Exam Kept % (All)",key:"newExamKeptAll",fmt:function(v){return v!=null?v+"%":"--"},goal:85},
+              {label:"OBS Kept % (All)",key:"obsKeptAll",fmt:function(v){return v!=null?v+"%":"--"},goal:85},
+              {label:"New Kept Denison",key:"newExamKeptDenison",fmt:function(v){return v!=null?v+"%":"--"},goal:85},
+              {label:"New Kept G'ville",key:"newExamKeptGainesville",fmt:function(v){return v!=null?v+"%":"--"},goal:85},
+              {label:"OBS Kept Denison",key:"obsKeptDenison",fmt:function(v){return v!=null?v+"%":"--"},goal:85},
+              {label:"OBS Kept G'ville",key:"obsKeptGainesville",fmt:function(v){return v!=null?v+"%":"--"},goal:85},
               {label:"New Exams Total",key:"totalNewExams",fmt:function(v){return v!=null?v:"--"},section:true},
               {label:"New Kept",key:"newKeptCount",fmt:function(v){return v!=null?v:"--"}},
               {label:"New Not Kept",key:"newNotKept",fmt:function(v){return v!=null?v:"--"}},
               {label:"OBS Total",key:"totalObsCompleted",useMonth:true,fmt:function(v,m){var d=allData[m]||{};var k=d.totalObsCompleted,n=d.obsNotKept;if(k==null&&n==null)return "--";return (k||0)+(n||0);}},
               {label:"OBS Kept",key:"totalObsCompleted",fmt:function(v){return v!=null?v:"--"}},
               {label:"OBS Not Kept",key:"obsNotKept",fmt:function(v){return v!=null?v:"--"}},
-              {label:"RG Count",key:"rgCount",fmt:function(v){
+              {label:"RG Count",key:"rgCount",goal:20,goalCount:true,fmt:function(v){
                 var fin=allFin&&allFin[arguments[1]];
                 return fin&&fin.rgCount!=null?fin.rgCount:"--";
               },useMonth:true,section:true},
@@ -1707,13 +1821,14 @@ function Dashboard(){
               var months=MONTH_KEYS.filter(function(m){return allData[m];});
               return h('tr',{key:row.label,style:{background:row.section?(ri%2===0?C.panelAlt:"#e8edf5"):ri%2===0?C.panel:C.panelAlt,borderBottom:"1px solid "+C.border}},
                 h('td',{style:{position:"sticky",left:0,background:row.section?(ri%2===0?C.panelAlt:"#e8edf5"):ri%2===0?C.panel:C.panelAlt,padding:"8px 14px",fontWeight:row.section?700:500,color:row.section?C.royal:C.text,fontSize:row.section?11:12,fontFamily:F,borderRight:"2px solid "+C.border,zIndex:1}},row.label),
+                h('td',{style:{padding:"8px 12px",textAlign:"center",color:C.muted,fontFamily:F,fontSize:12,fontWeight:600}},row.goal?row.goal+(row.goalCount?"":"%"):"—"),
                 months.map(function(m){
                   var d=allData[m]||{};
                   var raw=row.useMonth?null:d[row.key];
                   var val=row.fmt(raw,m);
                   var numVal=parseFloat(String(val).replace(/[^0-9.-]/g,""));
                   var col=C.text;
-                  if(row.goal&&!isNaN(numVal)){col=numVal>=row.goal?C.royal:numVal>=(row.goal*0.9)?C.orange:C.navy;}
+                  if(row.goal&&!isNaN(numVal)){col=numVal>=row.goal?C.navy:C.orange;}
                   return h('td',{key:m,style:{padding:"8px 12px",textAlign:"center",color:col,fontWeight:row.goal&&!isNaN(numVal)?700:400,fontFamily:F,fontSize:12}},val);
                 })
               );
@@ -1721,39 +1836,8 @@ function Dashboard(){
           )
         )
       ),
-      section==="trends"&&h('div',null,
-        h(SH,{label:"Year-to-Date Trends",color:C.teal,month:"2026",section:"trends"}),
-        h('div',{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:18,marginBottom:22}},
-          h(TrendBar,{allData,metricKey:"totalNewExams",goal:null,label:"TOTAL NEW EXAMS",isCount:true}),
-          h(TrendBar,{allData,metricKey:"totalObsCompleted",goal:null,label:"TOTAL OBS",isCount:true}),
-          h(TrendBar,{allData,metricKey:"totalSameDay",goal:null,label:"TOTAL STARTS (SDS)",isCount:true}),
-          h(TrendBar,{allData,metricKey:"eomTotal",goal:70,label:"TRC % TOTAL"}),
-          h(TrendBar,{allData,metricKey:"sdsTotal",goal:50,label:"SDS%"}),
-          h(TrendBar,{allData,metricKey:"newExamKeptAll",goal:85,label:"NEW EXAM KEPT"}),
-          h(TrendBar,{allData,metricKey:"obsKeptAll",goal:85,label:"OBS KEPT"}),
-          h(TrendBar,{allData,metricKey:"examKeptResched",goal:85,label:"EXAM KEPT W/ RESCHED"})
-        ),
-        h('div',{style:{background:C.panel,border:`1px solid ${C.border}`,borderRadius:10,padding:"22px 26px",boxShadow:"0 2px 8px rgba(0,48,135,0.07)"}},
-          h('p',{style:{color:C.subtext,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.12em",margin:"0 0 14px",fontFamily:F}},"MONTH-OVER-MONTH TABLE"),
-          h('div',{style:{overflowX:"auto"}},
-            h('table',{style:{width:"100%",borderCollapse:"collapse",fontSize:12,fontFamily:F}},
-              h('thead',null,h('tr',{style:{background:C.panelAlt}},["Metric","Goal",...MONTH_KEYS.filter(m=>allData[m]).map(m=>m.slice(0,3).toUpperCase())].map(hd=>h('th',{key:hd,style:{padding:"10px 12px",textAlign:"left",color:C.subtext,fontSize:10,textTransform:"uppercase",letterSpacing:"0.08em",borderBottom:`2px solid ${C.border}`,fontFamily:F,whiteSpace:"nowrap"}},hd)))),
-              h('tbody',null,
-                [{label:"Total Starts",key:"totalSameDay",goal:null,isCount:true},{label:"Total New Exams",key:"totalNewExams",goal:null,isCount:true},{label:"Total OBS",key:"totalObsCompleted",goal:null,isCount:true},{label:"TRC % Total",key:"eomTotal",goal:70},{label:"SDS%",key:"sdsTotal",goal:50},{label:"New Exam Kept",key:"newExamKeptAll",goal:85},{label:"OBS Kept All",key:"obsKeptAll",goal:85},{label:"Exam Kept w/ Resched",key:"examKeptResched",goal:85},{label:"Exam Show Rate",key:"examKeptAll",goal:null},{label:"New Kept Denison",key:"newExamKeptDenison",goal:85},{label:"New Kept G'ville",key:"newExamKeptGainesville",goal:85},{label:"OBS Kept Denison",key:"obsKeptDenison",goal:85},{label:"OBS Kept G'ville",key:"obsKeptGainesville",goal:85}]
-                .map((row,i)=>h('tr',{key:i,style:{borderBottom:`1px solid ${C.border}`,background:i%2===0?C.panel:C.panelAlt}},
-                  h('td',{style:{padding:"9px 12px",color:C.text,fontWeight:600,whiteSpace:"nowrap"}},row.label),
-                  h('td',{style:{padding:"9px 12px",color:C.muted}},row.goal?`${row.goal}%`:"—"),
-                  ...MONTH_KEYS.filter(m=>allData[m]).map(m=>{
-                    const val=allData[m]?.[row.key];
-                    const col=(row.goal&&val!=null)?accent(val,row.goal):C.text;
-                    return h('td',{key:m,style:{padding:"9px 12px",color:col,fontWeight:row.goal?"700":"400",whiteSpace:"nowrap"}},val!=null?(row.isCount?val:`${val}%`):"—");
-                  })
-                ))
-              )
-            )
-          )
-        )
-      )
+      section==="weekly"&&h(WeeklyTab,{month,weekly})
+
     ),
     h('div',{style:{padding:"16px 36px",borderTop:`3px solid ${C.royal}`,marginTop:20,background:C.royal}},
       h('p',{style:{color:"#a0bddf",fontSize:10,margin:0,fontFamily:F,letterSpacing:"0.06em"}},`DR. ALYSSA ORTHODONTICS · OUTCOMES DASHBOARD 2026 · LIVE FROM GOOGLE SHEETS${lastRefresh?` · Last refreshed ${lastRefresh.toLocaleString()}`:""}`))
