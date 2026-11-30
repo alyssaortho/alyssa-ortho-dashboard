@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261130092558 -->
+<!DOCTYPE html><!-- v20261130093329 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -697,15 +697,15 @@ function extractMonthData(labelList,hasBonham){
   };
 }
 
-function KpiCard({label,value,goal,large,isCount,fixedColor}){
+function KpiCard({label,value,goal,large,isCount,fixedColor,blue}){
   const isTbd=value==null;
-  const col=isTbd?C.muted:(fixedColor||(isCount?C.blue:accent(value,goal)));
+  const col=isTbd?C.muted:(blue?C.royal:(fixedColor||(isCount?C.blue:accent(value,goal))));
   const pp=(!isTbd&&!isCount&&goal)?Math.min((value/goal)*100,100):null;
   const sl=(!isTbd&&!isCount&&goal)?stxt(value,goal):null;
   return h('div',{style:{background:C.panel,border:`1px solid ${C.border}`,borderTop:`4px solid ${col}`,borderRadius:10,padding:large?"16px 16px 12px":"12px 14px 10px",display:"flex",flexDirection:"column",gap:5,boxShadow:"0 2px 8px rgba(0,48,135,0.07)"}},
     h('p',{style:{color:C.subtext,fontSize:large?10:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.12em",margin:0,fontFamily:F}},label),
     h('p',{style:{color:col,fontSize:large?38:28,fontWeight:900,margin:0,lineHeight:1,fontFamily:F}},isTbd?"—":isCount?value:`${value}%`),
-    !isTbd&&!isCount&&goal&&h('p',{style:{color:C.muted,fontSize:11,margin:0,fontFamily:F}},`Goal ${goal}%`,sl&&h('span',{style:{color:col,marginLeft:8,fontWeight:700}},sl)),
+    !isTbd&&!isCount&&goal&&h('p',{style:{color:C.muted,fontSize:11,margin:0,fontFamily:F}},`Goal ${goal}%`,sl&&h('span',{style:{color:(blue&&value>=goal)?"#1e9e4a":col,marginLeft:8,fontWeight:700}},sl)),
     isTbd&&h('p',{style:{color:C.muted,fontSize:10,margin:0,fontFamily:F}},"No data"),
     pp!=null&&h('div',{style:{height:3,background:C.border,borderRadius:4,marginTop:4,overflow:"hidden"}},h('div',{style:{height:"100%",width:`${pp}%`,background:col,borderRadius:4}}))
   );
@@ -813,7 +813,7 @@ function RGCard({month,allFin,savePending}){
   return h("div",{style:{background:C.panel,border:"1px solid "+C.border,borderTop:"4px solid "+C.orange,borderRadius:10,padding:"16px 16px 14px",display:"flex",flexDirection:"row",alignItems:"stretch",gap:8,boxShadow:"0 2px 8px rgba(0,48,135,0.07)"}},
     h("div",{style:{display:"flex",flexDirection:"column",gap:4,flex:1}},
       h("p",{style:{color:C.subtext,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.12em",margin:0,fontFamily:F}},"RG Provided"),
-      h("p",{style:{color:C.orange,fontSize:38,fontWeight:900,margin:0,lineHeight:1,fontFamily:F}},rgVal!=null?rgVal:"--"),
+      h("p",{style:{color:C.royal,fontSize:38,fontWeight:900,margin:0,lineHeight:1,fontFamily:F}},rgVal!=null?rgVal:"--"),
       h("div",{style:{marginTop:6}},
         editing
           ?h("div",{style:{display:"flex",gap:6,alignItems:"center"}},
@@ -908,7 +908,7 @@ function StartsCard({month,d,allFin,savePending}){
         h("p",{style:{color:C.muted,fontSize:10,margin:0,fontFamily:F}},"SDS: "+sds),
         h("p",{style:{color:C.muted,fontSize:10,margin:0,fontFamily:F}},"EOM: "+eom),
         h(InlineEntry,{label:"Pending",value:pendingStarts,color:C.blue,onSave:function(v){savePending(month,v);}}),
-        h(InlineEntry,{key:"deducted-"+month,label:"Deducted",value:deductions,color:C.orange,onSave:function(v){savePending(month,null,{...(allFin[month]||{}),deductions:v});}}),  
+        h(InlineEntry,{key:"deducted-"+month,label:"Deducted",value:deductions,color:C.royal,onSave:function(v){savePending(month,null,{...(allFin[month]||{}),deductions:v});}}),  
         h("div",{style:{height:1,background:C.border,margin:"3px 0"}}),
         h("p",{style:{color:C.blue,fontSize:11,fontWeight:700,margin:0,fontFamily:F}},"Total: "+totalStarts),
         h("p",{style:{color:C.muted,fontSize:8,margin:0,fontFamily:F}},"SDS + EOM + Pending − Deductions")
@@ -1544,7 +1544,7 @@ function ScoreboardTab({allData,allFin}){
               if(v==null)return h('td',{key:q,style:{textAlign:"center",color:C.muted,fontSize:18,fontWeight:700,padding:"16px"}},"TBD");
               var met=v>=r.goal;var done=qDone(q);
               var pending=r.cum&&!met&&!done;
-              var col=met?C.navy:(pending?C.muted:C.orange);
+              var col=C.royal;
               return h('td',{key:q,style:{textAlign:"center",padding:"16px",verticalAlign:"top"}},
                 h('div',{style:{color:col,fontSize:22,fontWeight:900}},(pending&&r.metText)?"—":r.fmt(v)),
                 r.small&&h('div',{style:{color:C.muted,fontSize:10,marginTop:2}},r.small()),
@@ -1688,9 +1688,9 @@ function Dashboard(){
         h('div',{style:{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:10,marginBottom:10}},
           h(StartsCard,{month,d,allFin,savePending}),
           h(RGCard,{month,allFin,savePending}),
-          h(KpiCard,{label:"Conversion %",value:d.eomTotal,goal:70,large:true,fixedColor:C.orange}),
-          h(KpiCard,{label:"Collections — % of Goal",value:(function(){var i=MONTH_KEYS.indexOf(month);var v=goalsData&&goalsData.coll?goalsData.coll[i]:null;return v!=null?Math.round(v/287500*1000)/10:collStats(month).pct;})(),goal:100,large:true}),
-          h(KpiCard,{label:"Collection Efficiency",value:(function(){var i=MONTH_KEYS.indexOf(month);var v=goalsData&&goalsData.eff?goalsData.eff[i]:null;return v!=null?goalPct(v):collStats(month).eff;})(),goal:97,large:true})
+          h(KpiCard,{label:"Conversion %",value:d.eomTotal,goal:70,large:true,blue:true}),
+          h(KpiCard,{label:"Collections — % of Goal",value:(function(){var i=MONTH_KEYS.indexOf(month);var v=goalsData&&goalsData.coll?goalsData.coll[i]:null;return v!=null?Math.round(v/287500*1000)/10:collStats(month).pct;})(),goal:100,large:true,blue:true}),
+          h(KpiCard,{label:"Collection Efficiency",value:(function(){var i=MONTH_KEYS.indexOf(month);var v=goalsData&&goalsData.eff?goalsData.eff[i]:null;return v!=null?goalPct(v):collStats(month).eff;})(),goal:97,large:true,blue:true})
         ),
         h('div',{style:{background:C.panel,border:"1px solid "+C.border,borderRadius:8,padding:"10px 16px",marginBottom:8}},
           h('p',{style:{color:C.subtext,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.12em",margin:"0 0 8px",fontFamily:F}},"CONVERSION BREAKDOWN BY LOCATION"),
@@ -1698,13 +1698,13 @@ function Dashboard(){
             [["SDS",d.totalSameDay],["Denison SDS",d.denStarts],["Gainesville SDS",d.gainStarts],...(d.hasBonham?[["Bonham SDS",d.bonStarts]]:[]),["EOM Converted",d.eomConverted]].map(function(item){
               return h('div',{key:item[0],style:{background:C.panelAlt,borderRadius:6,padding:"6px 10px",border:"1px solid "+C.border}},
                 h('p',{style:{color:C.muted,fontSize:8,margin:"0 0 2px",textTransform:"uppercase",letterSpacing:"0.08em",fontFamily:F}},item[0]),
-                h('p',{style:{color:item[1]!=null&&item[1]>0?C.navy:C.muted,fontSize:18,fontWeight:900,margin:0,fontFamily:F}},item[1]??0)
+                h('p',{style:{color:item[1]!=null&&item[1]>0?C.royal:C.muted,fontSize:18,fontWeight:900,margin:0,fontFamily:F}},item[1]??0)
               );
             })
           )
         ),
         h('div',{style:{display:"grid",gridTemplateColumns:"1fr",gap:8,marginBottom:8}},
-          h(KpiCard,{label:"Exam Kept w/ Reschedules",value:d.examKeptResched,goal:85})
+          h(KpiCard,{label:"Exam Kept w/ Reschedules",value:d.examKeptResched,goal:85,blue:true})
         ),
         h('div',{style:{background:C.panel,border:"1px solid "+C.border,borderRadius:8,padding:"10px 16px",boxShadow:"0 1px 4px rgba(0,48,135,0.06)"}},
           h('div',{style:{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:8}},
