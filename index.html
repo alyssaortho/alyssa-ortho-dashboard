@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261130092454 -->
+<!DOCTYPE html><!-- v20261130092558 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1508,7 +1508,7 @@ function ScoreboardTab({allData,allFin}){
     // NOTE (case-fee rule): Qualifying Starts = Final Adjusted Production for the quarter divided by the $6,250
 // case-fee goal. A start only counts as a full start when its case fee meets the goal, so this can be lower
 // than the "Starts Above Minimum Fee" count in the sheet (row 21). Do not switch back to row 21.
-{label:"Qualifying Starts",sub:"40 per month / 120 per quarter",goal:120,cum:true,calc:function(q){var t=sum(qVals(g.finalProd,q));return t==null?null:Math.round(t/6250*10)/10;},fmt:function(v){return v+"/120";}},
+{label:"Qualifying Starts",sub:"40 per month / 120 per quarter",goal:120,cum:true,calc:function(q){var t=sum(qVals(g.finalProd,q));return t==null?null:Math.floor(t/6250);},fmt:function(v){return v+"/120";}},
     {label:"RGs",sub:"20 per month / 60 per quarter",goal:60,cum:true,calc:function(q){return sum(qVals(g.rg,q));},fmt:function(v){return v+"/60";}},
     {label:"Collection Total",sub:"$287,500 per month",goal:862500,cum:true,calc:function(q){return sum(qVals(g.coll,q));},fmt:function(v){return v>=862500?"Met":"Not Met";},metText:true},
     {label:"Collection Efficiency",sub:"97% goal",goal:97,calc:function(q){return avg(qVals(g.eff,q).map(pctOf));},fmt:function(v){return v+"%";}},
