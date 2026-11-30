@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261130090927 -->
+<!DOCTYPE html><!-- v20261130092454 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1473,6 +1473,7 @@ function parseGoalNum(s){
   if(isNaN(x))return null;
   return neg?-x:x;
 }
+function goalPct(v){return v==null?null:(Math.abs(v)<=1.5?Math.round(v*1000)/10:v);}
 async function fetchGoalsSheet(){
   var urls=["https://docs.google.com/spreadsheets/d/"+GOALS_ID+"/gviz/tq?tqx=out:csv&headers=0&gid="+GOALS_GID,
             "https://docs.google.com/spreadsheets/d/"+GOALS_ID+"/gviz/tq?tqx=out:csv&headers=0&sheet="+encodeURIComponent("Copy of 2026 Performance")];
@@ -1482,7 +1483,7 @@ async function fetchGoalsSheet(){
       var rows=parseCSV(await r.text());
       var find=function(prefix){var row=rows.find(function(x){return (x[0]||"").trim().toLowerCase().indexOf(prefix)===0;});
         return row?GOALS_COLS.map(function(ci){return parseGoalNum(row[ci]);}):null;};
-      var out={starts:find("starts above minimum"),rg:find("total rg"),eff:find("collection rate"),coll:find("collection total"),trcA:find("trc % (ab"),trcB:find("trc conv % (of")};
+      var out={starts:find("starts above minimum"),rg:find("total rg"),eff:find("collection rate"),coll:find("collection total"),finalProd:find("final adjusted production"),trcA:find("trc % (ab"),trcB:find("trc conv % (of")};
       if(out.starts||out.rg||out.coll)return out;
     }catch(e){}
   }
@@ -1504,25 +1505,29 @@ function ScoreboardTab({allData,allFin}){
   var money=function(v){return "$"+Math.round(v).toLocaleString("en-US");};
   var pctOf=function(v){return Math.abs(v)<=1.5?Math.round(v*1000)/10:v;};
   var rows=g?[
-    {label:"Qualifying Starts",sub:"40 per month / 120 per quarter",goal:120,cum:true,calc:function(q){return sum(qVals(g.starts,q));},fmt:function(v){return v+"/120";}},
+    // NOTE (case-fee rule): Qualifying Starts = Final Adjusted Production for the quarter divided by the $6,250
+// case-fee goal. A start only counts as a full start when its case fee meets the goal, so this can be lower
+// than the "Starts Above Minimum Fee" count in the sheet (row 21). Do not switch back to row 21.
+{label:"Qualifying Starts",sub:"40 per month / 120 per quarter",goal:120,cum:true,calc:function(q){var t=sum(qVals(g.finalProd,q));return t==null?null:Math.round(t/6250*10)/10;},fmt:function(v){return v+"/120";}},
     {label:"RGs",sub:"20 per month / 60 per quarter",goal:60,cum:true,calc:function(q){return sum(qVals(g.rg,q));},fmt:function(v){return v+"/60";}},
-    {label:"Collection Total",sub:"$287,500 per month",goal:862500,cum:true,calc:function(q){return sum(qVals(g.coll,q));},fmt:function(v){return money(v);},small:function(){return "of $862,500";}},
+    {label:"Collection Total",sub:"$287,500 per month",goal:862500,cum:true,calc:function(q){return sum(qVals(g.coll,q));},fmt:function(v){return v>=862500?"Met":"Not Met";},metText:true},
     {label:"Collection Efficiency",sub:"97% goal",goal:97,calc:function(q){return avg(qVals(g.eff,q).map(pctOf));},fmt:function(v){return v+"%";}},
     {label:"Conversion",sub:"70% goal · avg of TRC rows",goal:70,calc:function(q){
       var out=[];for(var i=q*3;i<q*3+3;i++){var a=g.trcA?g.trcA[i]:null,b=g.trcB?g.trcB[i]:null;var x=[a,b].filter(function(v){return v!=null;}).map(pctOf);if(x.length)out.push(x.reduce(function(s,v){return s+v;},0)/x.length);}
       return avg(out);},fmt:function(v){return v+"%";}}
   ]:[];
-  var badge=function(met){return h('span',{style:{display:"inline-flex",alignItems:"center",justifyContent:"center",width:20,height:20,borderRadius:"50%",border:"2px solid "+(met?C.navy:C.orange),color:met?C.navy:C.orange,fontSize:12,fontWeight:900,lineHeight:1,marginTop:4}},met?"✓":"✕");};
+  var badge=function(met){return h('span',{style:{display:"inline-flex",alignItems:"center",justifyContent:"center",width:20,height:20,borderRadius:"50%",border:"2px solid "+(met?"#1e9e4a":"#d62839"),color:met?"#1e9e4a":"#d62839",fontSize:12,fontWeight:900,lineHeight:1,marginTop:4}},met?"✓":"✕");};
   return h('div',null,
     h(SH,{label:"2026 Team Performance Scoreboard",color:C.orange,month:"2026",section:"scoreboard"}),
     h('p',{style:{color:C.muted,fontSize:12,fontFamily:F,margin:"0 0 10px"}},"Dr. Alyssa Orthodontics · by quarter · live from the 2026 Goals / Performance sheet"),
     h('div',{style:{display:"flex",gap:18,margin:"0 0 14px",fontFamily:F,fontSize:12,color:C.subtext,flexWrap:"wrap"}},
-      h('span',null,h('span',{style:{color:C.navy,fontWeight:900,marginRight:6}},"✓"),"Goal met"),
-      h('span',null,h('span',{style:{color:C.orange,fontWeight:900,marginRight:6}},"✕"),"Below goal"),
+      h('span',null,h('span',{style:{color:"#1e9e4a",fontWeight:900,marginRight:6}},"✓"),"Goal met"),
+      h('span',null,h('span',{style:{color:"#d62839",fontWeight:900,marginRight:6}},"✕"),"Below goal"),
       h('span',{style:{color:C.muted}},"In progress = quarter not finished yet")
     ),
     state==="loading"&&h('p',{style:{color:C.muted,fontFamily:F,fontSize:13}},"Loading scoreboard…"),
     state==="error"&&h('p',{style:{color:C.orange,fontFamily:F,fontSize:13}},"Could not read the 2026 Goals / Performance sheet. Check that it is still shared as 'anyone with the link' and the tab name has not changed."),
+    state==="ok"&&h('p',{style:{color:C.muted,fontSize:11,fontFamily:F,margin:"0 0 10px"}},"Qualifying Starts = Final Adjusted Production ÷ $6,250 case fee, so a start counts as a full start only when case fees meet the goal. This can be lower than the sheet's Starts Above Minimum Fee."),
     state==="ok"&&h('div',{style:{overflowX:"auto"}},
       h('table',{style:{width:"100%",borderCollapse:"collapse",fontFamily:F,background:C.panel,border:"1px solid "+C.border,borderRadius:10,minWidth:560}},
         h('thead',null,h('tr',null,
@@ -1541,7 +1546,7 @@ function ScoreboardTab({allData,allFin}){
               var pending=r.cum&&!met&&!done;
               var col=met?C.navy:(pending?C.muted:C.orange);
               return h('td',{key:q,style:{textAlign:"center",padding:"16px",verticalAlign:"top"}},
-                h('div',{style:{color:col,fontSize:22,fontWeight:900}},r.fmt(v)),
+                h('div',{style:{color:col,fontSize:22,fontWeight:900}},(pending&&r.metText)?"—":r.fmt(v)),
                 r.small&&h('div',{style:{color:C.muted,fontSize:10,marginTop:2}},r.small()),
                 pending?h('div',{style:{color:C.muted,fontSize:10,marginTop:4,textTransform:"uppercase",letterSpacing:"0.08em"}},"In progress"):badge(met)
               );
@@ -1563,6 +1568,8 @@ function Dashboard(){
   const [error,setError]=useState(null);
   const [allFin,setAllFin]=useState(()=>{try{const s=localStorage.getItem(FIN_STORAGE_KEY);return s?JSON.parse(s):{}}catch(e){return{};}});
   const [schedData,setSchedData]=useState(null);
+  const [goalsData,setGoalsData]=useState(null);
+  useEffect(function(){fetchGoalsSheet().then(function(r){if(r)setGoalsData(r);});},[]);
   const [weekly,setWeekly]=useState(()=>{try{const s=localStorage.getItem(WEEKLY_KEY);return s?JSON.parse(s):{}}catch(e){return{};}});
   const savePending=(mo,pendingVal,overrideObj)=>{
     const base=allFin[mo]||{};
@@ -1682,8 +1689,8 @@ function Dashboard(){
           h(StartsCard,{month,d,allFin,savePending}),
           h(RGCard,{month,allFin,savePending}),
           h(KpiCard,{label:"Conversion %",value:d.eomTotal,goal:70,large:true,fixedColor:C.orange}),
-          h(KpiCard,{label:"Collections — % of Goal",value:collStats(month).pct,goal:100,large:true}),
-          h(KpiCard,{label:"Collection Efficiency",value:collStats(month).eff,goal:97,large:true})
+          h(KpiCard,{label:"Collections — % of Goal",value:(function(){var i=MONTH_KEYS.indexOf(month);var v=goalsData&&goalsData.coll?goalsData.coll[i]:null;return v!=null?Math.round(v/287500*1000)/10:collStats(month).pct;})(),goal:100,large:true}),
+          h(KpiCard,{label:"Collection Efficiency",value:(function(){var i=MONTH_KEYS.indexOf(month);var v=goalsData&&goalsData.eff?goalsData.eff[i]:null;return v!=null?goalPct(v):collStats(month).eff;})(),goal:97,large:true})
         ),
         h('div',{style:{background:C.panel,border:"1px solid "+C.border,borderRadius:8,padding:"10px 16px",marginBottom:8}},
           h('p',{style:{color:C.subtext,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.12em",margin:"0 0 8px",fontFamily:F}},"CONVERSION BREAKDOWN BY LOCATION"),
