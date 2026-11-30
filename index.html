@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261130085916 -->
+<!DOCTYPE html><!-- v20261130090927 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1462,30 +1462,68 @@ function collStats(m){
     return {total:total,goal:goal,pct:(total!=null&&goal)?Math.round(total/goal*1000)/10:null,eff:eff};
   }catch(e){return {total:null,goal:null,pct:null,eff:null};}
 }
+const GOALS_ID="1X7udDXATHRGLGoBUVktlr7QFyOqVq-08Yh66INH6hOk";
+const GOALS_GID="1406626921";
+const GOALS_COLS=[2,3,4,6,7,8,10,11,12,14,15,16];
+function parseGoalNum(s){
+  s=String(s==null?"":s).trim();
+  if(!s||s==="–"||s==="-"||s==="—")return null;
+  var neg=/^\(.*\)$/.test(s);
+  var x=parseFloat(s.replace(/[$,%()\s]/g,""));
+  if(isNaN(x))return null;
+  return neg?-x:x;
+}
+async function fetchGoalsSheet(){
+  var urls=["https://docs.google.com/spreadsheets/d/"+GOALS_ID+"/gviz/tq?tqx=out:csv&headers=0&gid="+GOALS_GID,
+            "https://docs.google.com/spreadsheets/d/"+GOALS_ID+"/gviz/tq?tqx=out:csv&headers=0&sheet="+encodeURIComponent("Copy of 2026 Performance")];
+  for(var u=0;u<urls.length;u++){
+    try{
+      var r=await fetch(urls[u],{cache:"no-store"});if(!r.ok)continue;
+      var rows=parseCSV(await r.text());
+      var find=function(prefix){var row=rows.find(function(x){return (x[0]||"").trim().toLowerCase().indexOf(prefix)===0;});
+        return row?GOALS_COLS.map(function(ci){return parseGoalNum(row[ci]);}):null;};
+      var out={starts:find("starts above minimum"),rg:find("total rg"),eff:find("collection rate"),coll:find("collection total"),trcA:find("trc % (ab"),trcB:find("trc conv % (of")};
+      if(out.starts||out.rg||out.coll)return out;
+    }catch(e){}
+  }
+  return null;
+}
 function ScoreboardTab({allData,allFin}){
+  const [g,setG]=useState(null);
+  const [state,setState]=useState("loading");
+  useEffect(function(){
+    var live=true;
+    fetchGoalsSheet().then(function(r){if(!live)return;setG(r);setState(r?"ok":"error");});
+    return function(){live=false;};
+  },[]);
   var QS=[0,1,2,3];
-  var monthsOf=function(q){return MONTH_KEYS.slice(q*3,q*3+3);};
   var qDone=function(q){return (q*3+2)<NOW_MO||NOW_YR>2026;};
-  var startsOf=function(m){var d=allData[m];if(!d)return null;var f=allFin[m]||{};return (d.totalSameDay||0)+(d.eomConverted||0)+(parseInt(f.pendingStarts||0)||0)-(parseInt(f.deductions||0)||0);};
-  var avg=function(a){a=a.filter(function(x){return x!=null;});return a.length?Math.round(a.reduce(function(s,x){return s+x;},0)/a.length*10)/10:null;};
-  var sumOrNull=function(a){a=a.filter(function(x){return x!=null;});return a.length?a.reduce(function(s,x){return s+x;},0):null;};
-  var rows=[
-    {label:"Qualifying Starts",sub:"120 per quarter",goal:120,cum:true,calc:function(q){return sumOrNull(monthsOf(q).map(startsOf));},fmt:function(v){return v+"/120";}},
-    {label:"RGs",sub:"60 per quarter",goal:60,cum:true,calc:function(q){return sumOrNull(monthsOf(q).map(function(m){var f=allFin[m];return (f&&f.rgCount!==undefined&&f.rgCount!==""&&f.rgCount!==null)?(parseInt(f.rgCount)||0):null;}));},fmt:function(v){return v+"/60";}},
-    {label:"Collections",sub:"100% of goal",goal:100,calc:function(q){var t=0,g=0,any=false;monthsOf(q).forEach(function(m){var s=collStats(m);if(s.total!=null&&s.goal){t+=s.total;g+=s.goal;any=true;}});return any&&g>0?Math.round(t/g*1000)/10:null;},fmt:function(v){return v+"%";}},
-    {label:"Collection Efficiency",sub:"97% minimum",goal:97,calc:function(q){return avg(monthsOf(q).map(function(m){return collStats(m).eff;}));},fmt:function(v){return v+"%";}},
-    {label:"Conversion",sub:"70% minimum",goal:70,calc:function(q){return avg(monthsOf(q).map(function(m){var d=allData[m];return d&&d.eomTotal!=null?d.eomTotal:null;}));},fmt:function(v){return v+"%";}}
-  ];
+  var qVals=function(arr,q){if(!arr)return [];return arr.slice(q*3,q*3+3).filter(function(x){return x!=null;});};
+  var sum=function(a){return a.length?a.reduce(function(s,x){return s+x;},0):null;};
+  var avg=function(a){return a.length?Math.round(a.reduce(function(s,x){return s+x;},0)/a.length*10)/10:null;};
+  var money=function(v){return "$"+Math.round(v).toLocaleString("en-US");};
+  var pctOf=function(v){return Math.abs(v)<=1.5?Math.round(v*1000)/10:v;};
+  var rows=g?[
+    {label:"Qualifying Starts",sub:"40 per month / 120 per quarter",goal:120,cum:true,calc:function(q){return sum(qVals(g.starts,q));},fmt:function(v){return v+"/120";}},
+    {label:"RGs",sub:"20 per month / 60 per quarter",goal:60,cum:true,calc:function(q){return sum(qVals(g.rg,q));},fmt:function(v){return v+"/60";}},
+    {label:"Collection Total",sub:"$287,500 per month",goal:862500,cum:true,calc:function(q){return sum(qVals(g.coll,q));},fmt:function(v){return money(v);},small:function(){return "of $862,500";}},
+    {label:"Collection Efficiency",sub:"97% goal",goal:97,calc:function(q){return avg(qVals(g.eff,q).map(pctOf));},fmt:function(v){return v+"%";}},
+    {label:"Conversion",sub:"70% goal · avg of TRC rows",goal:70,calc:function(q){
+      var out=[];for(var i=q*3;i<q*3+3;i++){var a=g.trcA?g.trcA[i]:null,b=g.trcB?g.trcB[i]:null;var x=[a,b].filter(function(v){return v!=null;}).map(pctOf);if(x.length)out.push(x.reduce(function(s,v){return s+v;},0)/x.length);}
+      return avg(out);},fmt:function(v){return v+"%";}}
+  ]:[];
   var badge=function(met){return h('span',{style:{display:"inline-flex",alignItems:"center",justifyContent:"center",width:20,height:20,borderRadius:"50%",border:"2px solid "+(met?C.navy:C.orange),color:met?C.navy:C.orange,fontSize:12,fontWeight:900,lineHeight:1,marginTop:4}},met?"✓":"✕");};
   return h('div',null,
     h(SH,{label:"2026 Team Performance Scoreboard",color:C.orange,month:"2026",section:"scoreboard"}),
-    h('p',{style:{color:C.muted,fontSize:12,fontFamily:F,margin:"0 0 10px"}},"Dr. Alyssa Orthodontics · by quarter"),
-    h('div',{style:{display:"flex",gap:18,margin:"0 0 14px",fontFamily:F,fontSize:12,color:C.subtext}},
+    h('p',{style:{color:C.muted,fontSize:12,fontFamily:F,margin:"0 0 10px"}},"Dr. Alyssa Orthodontics · by quarter · live from the 2026 Goals / Performance sheet"),
+    h('div',{style:{display:"flex",gap:18,margin:"0 0 14px",fontFamily:F,fontSize:12,color:C.subtext,flexWrap:"wrap"}},
       h('span',null,h('span',{style:{color:C.navy,fontWeight:900,marginRight:6}},"✓"),"Goal met"),
       h('span',null,h('span',{style:{color:C.orange,fontWeight:900,marginRight:6}},"✕"),"Below goal"),
       h('span',{style:{color:C.muted}},"In progress = quarter not finished yet")
     ),
-    h('div',{style:{overflowX:"auto"}},
+    state==="loading"&&h('p',{style:{color:C.muted,fontFamily:F,fontSize:13}},"Loading scoreboard…"),
+    state==="error"&&h('p',{style:{color:C.orange,fontFamily:F,fontSize:13}},"Could not read the 2026 Goals / Performance sheet. Check that it is still shared as 'anyone with the link' and the tab name has not changed."),
+    state==="ok"&&h('div',{style:{overflowX:"auto"}},
       h('table',{style:{width:"100%",borderCollapse:"collapse",fontFamily:F,background:C.panel,border:"1px solid "+C.border,borderRadius:10,minWidth:560}},
         h('thead',null,h('tr',null,
           h('th',{style:{background:C.navy,color:C.white,textAlign:"left",padding:"12px 16px",fontSize:11,textTransform:"uppercase",letterSpacing:"0.08em"}},"Quarterly goal"),
@@ -1504,6 +1542,7 @@ function ScoreboardTab({allData,allFin}){
               var col=met?C.navy:(pending?C.muted:C.orange);
               return h('td',{key:q,style:{textAlign:"center",padding:"16px",verticalAlign:"top"}},
                 h('div',{style:{color:col,fontSize:22,fontWeight:900}},r.fmt(v)),
+                r.small&&h('div',{style:{color:C.muted,fontSize:10,marginTop:2}},r.small()),
                 pending?h('div',{style:{color:C.muted,fontSize:10,marginTop:4,textTransform:"uppercase",letterSpacing:"0.08em"}},"In progress"):badge(met)
               );
             })
