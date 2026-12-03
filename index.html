@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261130093329 -->
+<!DOCTYPE html><!-- v20261203165940 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -664,8 +664,10 @@ function extractMonthData(labelList,hasBonham){
     eomConverted:(()=>{
       const fromRows=num(get("__eomConvCount__"));
       const fromLabel=num(get("# of patients converted at EOM"));
-      if(fromRows!=null&&fromRows>0)return fromRows;
-      return fromLabel!=null?fromLabel:fromRows;
+      // Trust the sheet's own "# of patients converted at EOM" cell when it has a number above 0;
+      // only fall back to counting "Patient Started" rows in column K when that cell is empty or 0.
+      if(fromLabel!=null&&fromLabel>0)return fromLabel;
+      return fromRows!=null?fromRows:fromLabel;
     })(),
     totalNewCompleted:num(get("Total # of New Exams Completed")),totalObsCompleted:num(get("Total # of Observation (OBS/RR/P2) Appt Completed")),
     newConverted:num(get("Total # of New Exams Converted")),newPending:num(get("Total # of New Exams that went into Pending")),
