@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261207152224 -->
+<!DOCTYPE html><!-- v20261207154107 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1133,7 +1133,7 @@ function CollectionsTab({month,allFin,savePending}){
           h("p",{style:{color:C.orange,fontSize:13,fontWeight:700,fontFamily:F,margin:0}},"Total Past Due: "+(totalPastDue>0?"$"+totalPastDue.toLocaleString("en-US",{minimumFractionDigits:2}):"--"))
         ),
         h("div",{style:{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:12}},
-          ...[["0–10 Days",d.due0_10,C.royal,"1.00%","$2,875"],["11–30 Days",d.due11_30,C.royal,"0.75%","$2,156"],["31–60 Days",d.due31_60,C.royal,"0.50%","$1,438"],["61–90 Days",d.due61_90,C.royal,"0.50%","$1,438"],["90+ Days",d.due90plus,C.royal,"0.25%","$719"]].map(function(row){
+          ...[["0–10 Days",d.due0_10,C.royal,"","$3,600"],["11–30 Days",d.due11_30,C.royal,"","$5,400"],["31–60 Days",d.due31_60,C.royal,"","$18,000"],["61–90 Days",d.due61_90,C.royal,"","$36,000"],["90+ Days",d.due90plus,C.royal,"","$45,000"]].map(function(row){
             const val=fmt(row[1]);
             return h("div",{key:row[0],style:{background:C.panelAlt,border:"1px solid "+C.border,borderTop:"3px solid "+row[2],borderRadius:8,padding:"14px 16px"}},
               h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",margin:"0 0 6px",fontFamily:F}},row[0]),
@@ -1141,7 +1141,7 @@ function CollectionsTab({month,allFin,savePending}){
               h("div",{style:{marginTop:8,paddingTop:6,borderTop:"1px dashed "+C.border}},
                 h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.08em",margin:"0 0 2px",fontFamily:F}},"Benchmark"),
                 h("p",{style:{color:C.orange,fontSize:13,fontWeight:800,margin:0,fontFamily:F}},row[4]),
-                h("p",{style:{color:C.muted,fontSize:10,margin:"1px 0 0",fontFamily:F}},row[3]+" of production")
+                h("p",{style:{color:C.muted,fontSize:10,margin:"1px 0 0",fontFamily:F}},"annualized amount")
               )
             );
           })
