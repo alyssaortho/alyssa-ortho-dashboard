@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261208160533 -->
+<!DOCTYPE html><!-- v20261208161402 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -982,14 +982,14 @@ function CollectionsTab({month,allFin,savePending}){
   const EMPTY_COLL=()=>({
     collectionRate:"",collectionGoal:"",orthoFiFees:"",
     collectionSummary1:"",sunbitProduction:"",sunbitDeposit:"",collectionTotal:"",
-    due0_10:"",due11_30:"",due31_60:"",due61_90:"",due90plus:""
+    due0_10:"",due11_30:"",due31_60:"",due61_90:"",due90plus:"",arTotal:""
   });
   const [unlocked,setUnlocked]=useState(()=>{try{return sessionStorage.getItem("coll_unlocked")==="1";}catch(e){return false;}});
   const [pinEntry,setPinEntry]=useState("");
   const [pinErr,setPinErr]=useState(false);
   // Delinquent amounts saved in the dashboard itself (Patient AR bottom row, 12/8/26). They fill in only when
   // that month has no delinquent numbers stored yet, so anything typed in Edit Data always wins.
-  const COLL_SEED={December:{due0_10:"4727.96",due11_30:"12163.20",due31_60:"12116.20",due61_90:"8795.46",due90plus:"39590.36"}};
+  const COLL_SEED={December:{due0_10:"4727.96",due11_30:"12163.20",due31_60:"12116.20",due61_90:"8795.46",due90plus:"39590.36",arTotal:"2650016.69"}};
   const [allColl,setAllColl]=useState(()=>{
     var o={};try{const s=localStorage.getItem(COLL_KEY);o=s?JSON.parse(s):{};}catch(e){o={};}
     var changed=false;
@@ -1078,7 +1078,8 @@ function CollectionsTab({month,allFin,savePending}){
       ),
       h("div",{style:{background:C.panel,border:"1px solid "+C.border,borderRadius:12,padding:"28px 30px",boxShadow:"0 2px 8px rgba(0,48,135,0.07)"}},
         h("p",{style:{color:C.subtext,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.12em",margin:"0 0 20px",fontFamily:F}},"Past Due Timeframes"),
-        ...[["due0_10","0–10 Days"],["due11_30","11–30 Days"],["due31_60","31–60 Days"],["due61_90","61–90 Days"],["due90plus","90+ Days"]].map(function(pair){return Field({key:pair[0],fkey:pair[0],label:pair[1]});})
+        ...[["due0_10","0–10 Days"],["due11_30","11–30 Days"],["due31_60","31–60 Days"],["due61_90","61–90 Days"],["due90plus","90+ Days"]].map(function(pair){return Field({key:pair[0],fkey:pair[0],label:pair[1]});}),
+        Field({key:"arTotal",fkey:"arTotal",label:"Total Patient AR",hint:"Total column of the Patient AR report — used for the % of AR beside each benchmark"})
       )
     ),
     h("div",{style:{display:"flex",gap:12,marginTop:20}},
@@ -1151,13 +1152,18 @@ function CollectionsTab({month,allFin,savePending}){
         h("div",{style:{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:12}},
           ...[["0–10 Days",d.due0_10,C.royal,"","$3,600"],["11–30 Days",d.due11_30,C.royal,"","$5,400"],["31–60 Days",d.due31_60,C.royal,"","$18,000"],["61–90 Days",d.due61_90,C.royal,"","$36,000"],["90+ Days",d.due90plus,C.royal,"","$45,000"]].map(function(row){
             const val=fmt(row[1]);
+            const arT=parseFloat(String(d.arTotal||"").replace(/[$,]/g,""));const amt=parseFloat(String(row[1]||"").replace(/[$,]/g,""));
+            const pctTxt=(arT>0&&!isNaN(amt))?(amt/arT*100).toFixed(2)+"%":"--";
             return h("div",{key:row[0],style:{background:C.panelAlt,border:"1px solid "+C.border,borderTop:"3px solid "+row[2],borderRadius:8,padding:"14px 16px"}},
               h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",margin:"0 0 6px",fontFamily:F}},row[0]),
               h("p",{style:{color:val==="--"?C.muted:row[2],fontSize:22,fontWeight:900,margin:0,fontFamily:F}},val),
               h("div",{style:{marginTop:8,paddingTop:6,borderTop:"1px dashed "+C.border}},
                 h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.08em",margin:"0 0 2px",fontFamily:F}},"Benchmark"),
-                h("p",{style:{color:C.orange,fontSize:13,fontWeight:800,margin:0,fontFamily:F}},row[4]),
-                h("p",{style:{color:C.muted,fontSize:10,margin:"1px 0 0",fontFamily:F}},"annualized amount")
+                h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:8}},
+                  h("p",{style:{color:C.orange,fontSize:13,fontWeight:800,margin:0,fontFamily:F}},row[4]),
+                  h("p",{style:{color:C.royal,fontSize:13,fontWeight:800,margin:0,fontFamily:F}},pctTxt)
+                ),
+                h("p",{style:{color:C.muted,fontSize:9,margin:"2px 0 0",textAlign:"right",fontFamily:F}},"% of total AR")
               )
             );
           })
