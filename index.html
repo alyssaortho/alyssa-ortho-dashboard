@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261207154107 -->
+<!DOCTYPE html><!-- v20261208145817 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1491,7 +1491,7 @@ async function fetchGoalsSheet(){
   }
   return null;
 }
-function ScoreboardTab({allData,allFin}){
+function ScoreboardTab({allData,allFin,month}){
   const [g,setG]=useState(null);
   const [state,setState]=useState("loading");
   useEffect(function(){
@@ -1518,19 +1518,48 @@ function ScoreboardTab({allData,allFin}){
       var out=[];for(var i=q*3;i<q*3+3;i++){var a=g.trcA?g.trcA[i]:null,b=g.trcB?g.trcB[i]:null;var x=[a,b].filter(function(v){return v!=null;}).map(pctOf);if(x.length)out.push(x.reduce(function(s,v){return s+v;},0)/x.length);}
       return avg(out);},fmt:function(v){return v+"%";}}
   ]:[];
+  // Month scoreboard (month tab selected at the top): goals are per month
+  var mi=MONTH_KEYS.indexOf(month);
+  var mv=function(arr){return (g&&arr&&mi>=0&&arr[mi]!=null)?arr[mi]:null;};
+  var mDone=mi>=0&&(mi<NOW_MO||NOW_YR>2026);
+  var mConv=(function(){var x=[mv(g&&g.trcA),mv(g&&g.trcB)].filter(function(v){return v!=null;}).map(pctOf);return x.length?Math.round(x.reduce(function(a,b){return a+b;},0)/x.length*10)/10:null;})();
+  var mFin=mv(g&&g.finalProd),mEff=mv(g&&g.eff),mColl=mv(g&&g.coll),mRg=mv(g&&g.rg);
+  var mrows=g&&mi>=0?[
+    {label:"Qualifying Starts",sub:"40 goal",goal:40,v:mFin==null?null:Math.floor(mFin/6250),fmt:function(v){return v+"/40";}},
+    {label:"RGs",sub:"20 goal",goal:20,v:mRg,fmt:function(v){return v+"/20";}},
+    {label:"Collection Total",sub:"$287,500 goal",goal:287500,v:mColl,fmt:function(v){return v>=287500?"Met":"Not Met";}},
+    {label:"Collection Efficiency",sub:"97% goal",goal:97,v:mEff==null?null:pctOf(mEff),fmt:function(v){return v+"%";}},
+    {label:"Conversion",sub:"70% goal",goal:70,v:mConv,fmt:function(v){return v+"%";}}
+  ]:[];
   var badge=function(met){return h('span',{style:{display:"inline-flex",alignItems:"center",justifyContent:"center",width:20,height:20,borderRadius:"50%",border:"2px solid "+(met?"#1e9e4a":"#d62839"),color:met?"#1e9e4a":"#d62839",fontSize:12,fontWeight:900,lineHeight:1,marginTop:4}},met?"✓":"✕");};
+  var monthCard=(state==="ok"&&mi>=0)?h('div',{style:{flex:"0 0 310px",maxWidth:"100%",background:C.panel,border:"1px solid "+C.border,borderRadius:10,fontFamily:F,overflow:"hidden"}},
+    h('div',{style:{background:C.royal,color:C.white,padding:"12px 16px",fontSize:14,fontWeight:900,letterSpacing:"0.04em",borderBottom:"3px solid "+C.orange}},month+"'s Scoreboard"),
+    mrows.map(function(r,ri){
+      var v=r.v;var met=v!=null&&v>=r.goal;var pending=v!=null&&!met&&!mDone;
+      return h('div',{key:r.label,style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,padding:"14px 16px",borderBottom:"1px solid "+C.border,background:ri%2===0?C.panel:C.panelAlt}},
+        h('div',null,
+          h('div',{style:{color:C.text,fontWeight:800,fontSize:14}},r.label),
+          h('div',{style:{color:C.muted,fontSize:11,marginTop:2}},r.sub)),
+        v==null?h('div',{style:{color:C.muted,fontSize:16,fontWeight:700}},"TBD"):
+        h('div',{style:{textAlign:"center"}},
+          h('div',{style:{color:C.royal,fontSize:20,fontWeight:900}},(pending&&r.label==="Collection Total")?"—":r.fmt(v)),
+          pending?h('div',{style:{color:C.muted,fontSize:9,marginTop:3,textTransform:"uppercase",letterSpacing:"0.08em"}},"In progress"):badge(met)));
+    }),
+    h('div',{style:{padding:"8px 16px",color:C.muted,fontSize:10}},mDone?"Month complete":"Month in progress")
+  ):null;
   return h('div',null,
     h(SH,{label:"2026 Team Performance Scoreboard",color:C.orange,month:"2026",section:"scoreboard"}),
     h('p',{style:{color:C.muted,fontSize:12,fontFamily:F,margin:"0 0 10px"}},"Dr. Alyssa Orthodontics · by quarter · live from the 2026 Goals / Performance sheet"),
     h('div',{style:{display:"flex",gap:18,margin:"0 0 14px",fontFamily:F,fontSize:12,color:C.subtext,flexWrap:"wrap"}},
       h('span',null,h('span',{style:{color:"#1e9e4a",fontWeight:900,marginRight:6}},"✓"),"Goal met"),
       h('span',null,h('span',{style:{color:"#d62839",fontWeight:900,marginRight:6}},"✕"),"Below goal"),
-      h('span',{style:{color:C.muted}},"In progress = quarter not finished yet")
+      h('span',{style:{color:C.muted}},"In progress = quarter not finished yet (Q4 stays in progress)")
     ),
     state==="loading"&&h('p',{style:{color:C.muted,fontFamily:F,fontSize:13}},"Loading scoreboard…"),
     state==="error"&&h('p',{style:{color:C.orange,fontFamily:F,fontSize:13}},"Could not read the 2026 Goals / Performance sheet. Check that it is still shared as 'anyone with the link' and the tab name has not changed."),
     state==="ok"&&h('p',{style:{color:C.muted,fontSize:11,fontFamily:F,margin:"0 0 10px"}},"Qualifying Starts = Final Adjusted Production ÷ $6,250 case fee, so a start counts as a full start only when case fees meet the goal. This can be lower than the sheet's Starts Above Minimum Fee."),
-    state==="ok"&&h('div',{style:{overflowX:"auto"}},
+    state==="ok"&&h('div',{style:{display:"flex",gap:18,alignItems:"flex-start",flexWrap:"wrap"}},
+      h('div',{style:{flex:"1 1 560px",minWidth:0,overflowX:"auto"}},
       h('table',{style:{width:"100%",borderCollapse:"collapse",fontFamily:F,background:C.panel,border:"1px solid "+C.border,borderRadius:10,minWidth:560}},
         h('thead',null,h('tr',null,
           h('th',{style:{background:C.navy,color:C.white,textAlign:"left",padding:"12px 16px",fontSize:11,textTransform:"uppercase",letterSpacing:"0.08em"}},"Quarterly goal"),
@@ -1545,7 +1574,8 @@ function ScoreboardTab({allData,allFin}){
               var v=r.calc(q);
               if(v==null)return h('td',{key:q,style:{textAlign:"center",color:C.muted,fontSize:18,fontWeight:700,padding:"16px"}},"TBD");
               var met=v>=r.goal;var done=qDone(q);
-              var pending=r.cum&&!met&&!done;
+              // Q4 stays 'In progress' until the year is finished, whatever the numbers are
+              var pending=(q===3)||(r.cum&&!met&&!done);
               var col=C.royal;
               return h('td',{key:q,style:{textAlign:"center",padding:"16px",verticalAlign:"top"}},
                 h('div',{style:{color:col,fontSize:22,fontWeight:900}},(pending&&r.metText)?"—":r.fmt(v)),
@@ -1556,6 +1586,8 @@ function ScoreboardTab({allData,allFin}){
           );
         }))
       )
+      ),
+      monthCard
     )
   );
 }
@@ -1945,7 +1977,7 @@ function Dashboard(){
           )
         )
       ),
-      section==="scoreboard"&&h(ScoreboardTab,{allData,allFin}),
+      section==="scoreboard"&&h(ScoreboardTab,{allData,allFin,month}),
       section==="weekly"&&h(WeeklyTab,{month,weekly})
 
     ),
