@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261208174644 -->
+<!DOCTYPE html><!-- v20261208174732 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1534,7 +1534,7 @@ function ScoreboardTab({allData,allFin,month}){
 // than the "Starts Above Minimum Fee" count in the sheet (row 21). Do not switch back to row 21.
 {label:"Qualifying Starts",sub:"40 per month / 120 per quarter",goal:120,cum:true,calc:function(q){var t=sum(qVals(g.finalProd,q));return t==null?null:Math.floor(t/6250);},fmt:function(v){return v+"/120";}},
     {label:"RGs",sub:"20 per month / 60 per quarter",goal:60,cum:true,calc:function(q){return sum(qVals(g.rg,q));},fmt:function(v){return v+"/60";}},
-    {label:"Collection Goal",sub:"100% of $287,500 per month",goal:100,calc:function(q){var t=sum(qVals(g.coll,q));return t==null?null:Math.floor(t/862500*1000+1e-9)/10;},fmt:function(v){return v+"%";}},
+    {label:"Collection Goal",sub:"100% goal",goal:100,calc:function(q){var t=sum(qVals(g.coll,q));return t==null?null:Math.floor(t/862500*1000+1e-9)/10;},fmt:function(v){return v+"%";}},
     {label:"Collection Efficiency",sub:"97% goal",goal:97,calc:function(q){return avg(qVals(g.eff,q).map(pctOf));},fmt:function(v){return v+"%";}},
     {label:"Conversion",sub:"70% goal · avg of TRC rows",goal:70,calc:function(q){
       var out=[];for(var i=q*3;i<q*3+3;i++){var a=g.trcA?g.trcA[i]:null,b=g.trcB?g.trcB[i]:null;var x=[a,b].filter(function(v){return v!=null;}).map(pctOf);if(x.length)out.push(x.reduce(function(s,v){return s+v;},0)/x.length);}
@@ -1553,7 +1553,7 @@ function ScoreboardTab({allData,allFin,month}){
   var mrows=g&&mi>=0?[
     {label:"Qualifying Starts",kk:"starts",sub:"40 goal",goal:40,v:mFin==null?null:Math.floor(mFin/6250),fmt:function(v){return v+"/40";}},
     {label:"RGs",kk:"rg",sub:"20 goal",goal:20,v:mRg,fmt:function(v){return v+"/20";}},
-    {label:"Collection Goal",kk:"coll",sub:"100% of $287,500",goal:100,v:(function(){var c=mColl!=null?mColl:cs.total;return c==null?null:Math.floor(c/287500*1000+1e-9)/10;})(),fmt:function(v){return v+"%";}},
+    {label:"Collection Goal",kk:"coll",sub:"100% goal",goal:100,v:(function(){var c=mColl!=null?mColl:cs.total;return c==null?null:Math.floor(c/287500*1000+1e-9)/10;})(),fmt:function(v){return v+"%";}},
     {label:"Collection Efficiency",kk:"eff",sub:"97% goal",goal:97,v:mEff==null?null:pctOf(mEff),fmt:function(v){return v+"%";}},
     {label:"Conversion",kk:"conv",sub:"70% goal",goal:70,v:mConv,fmt:function(v){return v+"%";}}
   ]:[];
