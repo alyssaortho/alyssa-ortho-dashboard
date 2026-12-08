@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261208174105 -->
+<!DOCTYPE html><!-- v20261208174333 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1534,7 +1534,7 @@ function ScoreboardTab({allData,allFin,month}){
 // than the "Starts Above Minimum Fee" count in the sheet (row 21). Do not switch back to row 21.
 {label:"Qualifying Starts",sub:"40 per month / 120 per quarter",goal:120,cum:true,calc:function(q){var t=sum(qVals(g.finalProd,q));return t==null?null:Math.floor(t/6250);},fmt:function(v){return v+"/120";}},
     {label:"RGs",sub:"20 per month / 60 per quarter",goal:60,cum:true,calc:function(q){return sum(qVals(g.rg,q));},fmt:function(v){return v+"/60";}},
-    {label:"Collection Total",sub:"$287,500 per month",goal:862500,cum:true,calc:function(q){return sum(qVals(g.coll,q));},fmt:function(v){return v>=862500?"Met":"Not Met";},metText:true},
+    {label:"Collection Goal",sub:"100% of $287,500 per month",goal:100,calc:function(q){var t=sum(qVals(g.coll,q));return t==null?null:Math.floor(t/862500*1000+1e-9)/10;},fmt:function(v){return v+"%";}},
     {label:"Collection Efficiency",sub:"97% goal",goal:97,calc:function(q){return avg(qVals(g.eff,q).map(pctOf));},fmt:function(v){return v+"%";}},
     {label:"Conversion",sub:"70% goal · avg of TRC rows",goal:70,calc:function(q){
       var out=[];for(var i=q*3;i<q*3+3;i++){var a=g.trcA?g.trcA[i]:null,b=g.trcB?g.trcB[i]:null;var x=[a,b].filter(function(v){return v!=null;}).map(pctOf);if(x.length)out.push(x.reduce(function(s,v){return s+v;},0)/x.length);}
@@ -1553,13 +1553,13 @@ function ScoreboardTab({allData,allFin,month}){
   var mrows=g&&mi>=0?[
     {label:"Qualifying Starts",kk:"starts",sub:"40 goal",goal:40,v:mFin==null?null:Math.floor(mFin/6250),fmt:function(v){return v+"/40";}},
     {label:"RGs",kk:"rg",sub:"20 goal",goal:20,v:mRg,fmt:function(v){return v+"/20";}},
-    {label:"Collection Total",kk:"coll",sub:"$287,500 goal",goal:287500,v:mColl,fmt:function(v){return v>=287500?"Met":"Not Met";}},
+    {label:"Collection Goal",kk:"coll",sub:"100% of $287,500",goal:100,v:mColl==null?null:Math.floor(mColl/287500*1000+1e-9)/10,fmt:function(v){return v+"%";}},
     {label:"Collection Efficiency",kk:"eff",sub:"97% goal",goal:97,v:mEff==null?null:pctOf(mEff),fmt:function(v){return v+"%";}},
     {label:"Conversion",kk:"conv",sub:"70% goal",goal:70,v:mConv,fmt:function(v){return v+"%";}}
   ]:[];
   // A quarter shows numbers only once all 3 of its months are filled in on the Goals/Performance sheet
   var hasAll=function(arr,q){return !!arr&&arr.slice(q*3,q*3+3).filter(function(x){return x!=null;}).length===3;};
-  var srcs=g?{"Qualifying Starts":[g.finalProd],"RGs":[g.rg],"Collection Total":[g.coll],"Collection Efficiency":[g.eff],"Conversion":[g.trcA,g.trcB]}:{};
+  var srcs=g?{"Qualifying Starts":[g.finalProd],"RGs":[g.rg],"Collection Goal":[g.coll],"Collection Efficiency":[g.eff],"Conversion":[g.trcA,g.trcB]}:{};
   var qFull=function(label,q){return (srcs[label]||[]).some(function(a){return hasAll(a,q);});};
   var badge=function(met){return h('span',{style:{display:"inline-flex",alignItems:"center",justifyContent:"center",width:20,height:20,borderRadius:"50%",border:"2px solid "+(met?"#1e9e4a":"#d62839"),color:met?"#1e9e4a":"#d62839",fontSize:12,fontWeight:900,lineHeight:1,marginTop:4}},met?"✓":"✕");};
   var monthCard=(state==="ok"&&mi>=0)?h('div',{style:{flex:"0 0 320px",maxWidth:"100%",display:"flex",flexDirection:"column",background:C.panel,border:"1px solid "+C.border,borderRadius:10,fontFamily:F,overflow:"hidden"}},
@@ -1572,7 +1572,7 @@ function ScoreboardTab({allData,allFin,month}){
           h('div',{style:{color:C.muted,fontSize:11,marginTop:2}},r.sub)),
         v==null?(kMet[r.kk]?h('div',{style:{textAlign:"center"}},h('div',{style:{color:C.royal,fontSize:17,fontWeight:900}},"Goal Met"),badge(true)):h('div',{style:{textAlign:"center"}},h('div',{style:{minHeight:26}},""),h('div',{style:{color:C.muted,fontSize:9,textTransform:"uppercase",letterSpacing:"0.08em"}},"In progress"))):
         h('div',{style:{textAlign:"center"}},
-          h('div',{style:{color:C.royal,fontSize:20,fontWeight:900}},(pending&&r.label==="Collection Total")?"—":r.fmt(v)),
+          h('div',{style:{color:C.royal,fontSize:20,fontWeight:900}},r.fmt(v)),
           pending?h('div',{style:{color:C.muted,fontSize:9,marginTop:3,textTransform:"uppercase",letterSpacing:"0.08em"}},"In progress"):badge(met)));
     }),
     h('div',{style:{padding:"8px 16px",color:C.muted,fontSize:10}},mDone?"Month complete":"Month in progress")
@@ -1608,7 +1608,7 @@ function ScoreboardTab({allData,allFin,month}){
                             var pending=false;// all 3 months are filled in here, so the quarter is final
               var col=C.royal;
               return h('td',{key:q,style:{textAlign:"center",padding:"16px",verticalAlign:"top"}},
-                h('div',{style:{color:col,fontSize:22,fontWeight:900}},(pending&&r.metText)?"—":r.fmt(v)),
+                h('div',{style:{color:col,fontSize:22,fontWeight:900}},r.fmt(v)),
                 r.small&&h('div',{style:{color:C.muted,fontSize:10,marginTop:2}},r.small()),
                 pending?h('div',{style:{color:C.muted,fontSize:10,marginTop:4,textTransform:"uppercase",letterSpacing:"0.08em"}},"In progress"):badge(met)
               );
