@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261208150935 -->
+<!DOCTYPE html><!-- v20261208151458 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1529,7 +1529,8 @@ function ScoreboardTab({allData,allFin,month}){
   var mFin=mv(g&&g.finalProd),mEff=mv(g&&g.eff),mColl=mv(g&&g.coll),mRg=mv(g&&g.rg);
   // Fallback when the Goals/Performance sheet has no number for the month: use what the KPI page shows.
   var kd=allData[month]||{};var ks=eowSnapshot(month,allData,allFin);var cs=collStats(month);
-  var kMet={starts:ks.starts>=40,rg:ks.rg>=20,coll:cs.total!=null&&cs.total>=287500,eff:Math.max(cs.eff||0,cs.effMax||0)>=97,conv:kd.eomTotal!=null&&kd.eomTotal>=70};
+  var kMet={starts:ks.starts>=40,rg:ks.rg>=20,coll:cs.total!=null&&cs.total>=287500,eff:false,// Efficiency can dip, so it stays In progress until the Goals/Performance sheet has the month
+    conv:kd.eomTotal!=null&&kd.eomTotal>=70};
   var mrows=g&&mi>=0?[
     {label:"Qualifying Starts",kk:"starts",sub:"40 goal",goal:40,v:mFin==null?null:Math.floor(mFin/6250),fmt:function(v){return v+"/40";}},
     {label:"RGs",kk:"rg",sub:"20 goal",goal:20,v:mRg,fmt:function(v){return v+"/20";}},
