@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261208153619 -->
+<!DOCTYPE html><!-- v20261208160533 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -987,7 +987,20 @@ function CollectionsTab({month,allFin,savePending}){
   const [unlocked,setUnlocked]=useState(()=>{try{return sessionStorage.getItem("coll_unlocked")==="1";}catch(e){return false;}});
   const [pinEntry,setPinEntry]=useState("");
   const [pinErr,setPinErr]=useState(false);
-  const [allColl,setAllColl]=useState(()=>{try{const s=localStorage.getItem(COLL_KEY);return s?JSON.parse(s):{}}catch(e){return{};}});
+  // Delinquent amounts saved in the dashboard itself (Patient AR bottom row, 12/8/26). They fill in only when
+  // that month has no delinquent numbers stored yet, so anything typed in Edit Data always wins.
+  const COLL_SEED={December:{due0_10:"4727.96",due11_30:"12163.20",due31_60:"12116.20",due61_90:"8795.46",due90plus:"39590.36"}};
+  const [allColl,setAllColl]=useState(()=>{
+    var o={};try{const s=localStorage.getItem(COLL_KEY);o=s?JSON.parse(s):{};}catch(e){o={};}
+    var changed=false;
+    Object.keys(COLL_SEED).forEach(function(m){
+      var cur=o[m]||{};var seed=COLL_SEED[m];var next={...cur};
+      Object.keys(seed).forEach(function(k){if(cur[k]==null||String(cur[k]).trim()===""){next[k]=seed[k];changed=true;}});
+      o[m]=next;
+    });
+    if(changed){try{localStorage.setItem(COLL_KEY,JSON.stringify(o));}catch(e){}}
+    return o;
+  });
   const [editing,setEditing]=useState(false);
   const [form,setForm]=useState(EMPTY_COLL());
   const tryPin=()=>{
