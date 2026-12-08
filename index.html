@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261208173831 -->
+<!DOCTYPE html><!-- v20261208174105 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1557,6 +1557,10 @@ function ScoreboardTab({allData,allFin,month}){
     {label:"Collection Efficiency",kk:"eff",sub:"97% goal",goal:97,v:mEff==null?null:pctOf(mEff),fmt:function(v){return v+"%";}},
     {label:"Conversion",kk:"conv",sub:"70% goal",goal:70,v:mConv,fmt:function(v){return v+"%";}}
   ]:[];
+  // A quarter shows numbers only once all 3 of its months are filled in on the Goals/Performance sheet
+  var hasAll=function(arr,q){return !!arr&&arr.slice(q*3,q*3+3).filter(function(x){return x!=null;}).length===3;};
+  var srcs=g?{"Qualifying Starts":[g.finalProd],"RGs":[g.rg],"Collection Total":[g.coll],"Collection Efficiency":[g.eff],"Conversion":[g.trcA,g.trcB]}:{};
+  var qFull=function(label,q){return (srcs[label]||[]).some(function(a){return hasAll(a,q);});};
   var badge=function(met){return h('span',{style:{display:"inline-flex",alignItems:"center",justifyContent:"center",width:20,height:20,borderRadius:"50%",border:"2px solid "+(met?"#1e9e4a":"#d62839"),color:met?"#1e9e4a":"#d62839",fontSize:12,fontWeight:900,lineHeight:1,marginTop:4}},met?"✓":"✕");};
   var monthCard=(state==="ok"&&mi>=0)?h('div',{style:{flex:"0 0 320px",maxWidth:"100%",display:"flex",flexDirection:"column",background:C.panel,border:"1px solid "+C.border,borderRadius:10,fontFamily:F,overflow:"hidden"}},
     h('div',{style:{background:C.royal,color:C.white,padding:"12px 16px",fontSize:14,fontWeight:900,letterSpacing:"0.04em",borderBottom:"3px solid "+C.orange}},month+"'s Scoreboard"),
@@ -1595,11 +1599,13 @@ function ScoreboardTab({allData,allFin,month}){
               h('div',{style:{color:C.text,fontWeight:800,fontSize:15}},r.label),
               h('div',{style:{color:C.muted,fontSize:12,marginTop:2}},r.sub)),
             QS.map(function(q){
+              if(!qFull(r.label,q))return h('td',{key:q,style:{textAlign:"center",padding:"16px",verticalAlign:"top"}},
+                h('div',{style:{minHeight:30}},""),
+                h('div',{style:{color:C.muted,fontSize:10,marginTop:4,textTransform:"uppercase",letterSpacing:"0.08em"}},"In progress"));
               var v=r.calc(q);
               if(v==null)return h('td',{key:q,style:{textAlign:"center",color:C.muted,fontSize:18,fontWeight:700,padding:"16px"}},"TBD");
               var met=v>=r.goal;var done=qDone(q);
-              // Q4 stays 'In progress' until the year is finished, whatever the numbers are
-              var pending=(q===3)||(r.cum&&!met&&!done);
+                            var pending=false;// all 3 months are filled in here, so the quarter is final
               var col=C.royal;
               return h('td',{key:q,style:{textAlign:"center",padding:"16px",verticalAlign:"top"}},
                 h('div',{style:{color:col,fontSize:22,fontWeight:900}},(pending&&r.metText)?"—":r.fmt(v)),
