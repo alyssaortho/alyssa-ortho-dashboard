@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261208145817 -->
+<!DOCTYPE html><!-- v20261208150153 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1111,20 +1111,20 @@ function CollectionsTab({month,allFin,savePending}){
           h("p",{style:{color:C.muted,fontSize:9,margin:"0 0 6px",fontFamily:F}},"Before adjustments"),
           h("p",{style:{color:d.collectionSummary1?C.text:C.muted,fontSize:22,fontWeight:900,margin:0,fontFamily:F}},fmt(d.collectionSummary1))
         ),
-        h("div",{style:{background:C.panelAlt,border:"1px solid "+C.border,borderLeft:"3px solid "+C.orange,borderRadius:8,padding:"14px 16px"}},
-          h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",margin:"0 0 5px",fontFamily:F}},"OrthoFi Fees"),
+        h("div",{style:{background:C.panelAlt,border:"1px solid "+C.border,borderLeft:"3px solid "+C.royal,borderRadius:8,padding:"14px 16px"}},
+          h("p",{style:{color:C.royal,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",margin:"0 0 5px",fontFamily:F}},"OrthoFi Fees"),
           h("p",{style:{color:C.muted,fontSize:9,margin:"0 0 6px",fontFamily:F}},"Deducted from summary"),
-          h("p",{style:{color:d.orthoFiFees?C.orange:C.muted,fontSize:22,fontWeight:900,margin:0,fontFamily:F}},fmt(d.orthoFiFees))
+          h("p",{style:{color:d.orthoFiFees?C.royal:C.muted,fontSize:22,fontWeight:900,margin:0,fontFamily:F}},fmt(d.orthoFiFees))
         ),
         h("div",{style:{background:C.panelAlt,border:"1px solid "+C.border,borderLeft:"3px solid "+C.royal,borderRadius:8,padding:"14px 16px"}},
           h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",margin:"0 0 5px",fontFamily:F}},"Sunbit Production"),
           h("p",{style:{color:C.muted,fontSize:9,margin:"0 0 6px",fontFamily:F}},"Deducted from summary"),
-          h("p",{style:{color:d.sunbitProduction?C.orange:C.muted,fontSize:22,fontWeight:900,margin:0,fontFamily:F}},fmt(d.sunbitProduction))
+          h("p",{style:{color:d.sunbitProduction?C.royal:C.muted,fontSize:22,fontWeight:900,margin:0,fontFamily:F}},fmt(d.sunbitProduction))
         ),
         h("div",{style:{background:C.panelAlt,border:"1px solid "+C.border,borderLeft:"3px solid "+C.royal,borderRadius:8,padding:"14px 16px"}},
           h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",margin:"0 0 5px",fontFamily:F}},"Sunbit Deposit"),
           h("p",{style:{color:C.muted,fontSize:9,margin:"0 0 6px",fontFamily:F}},"Added back to collection summary"),
-          h("p",{style:{color:d.sunbitDeposit?C.orange:C.muted,fontSize:22,fontWeight:900,margin:0,fontFamily:F}},fmt(d.sunbitDeposit))
+          h("p",{style:{color:d.sunbitDeposit?C.royal:C.muted,fontSize:22,fontWeight:900,margin:0,fontFamily:F}},fmt(d.sunbitDeposit))
         )
       ),
       h("div",{style:{background:C.panel,border:"1px solid "+C.border,borderRadius:10,padding:"22px 26px",boxShadow:"0 2px 8px rgba(0,48,135,0.07)"}},
