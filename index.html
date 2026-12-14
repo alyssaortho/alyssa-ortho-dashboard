@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261209094015 -->
+<!DOCTYPE html><!-- v20261214085324 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1150,7 +1150,7 @@ function CollectionsTab({month,allFin,savePending}){
           h("p",{style:{color:C.orange,fontSize:13,fontWeight:700,fontFamily:F,margin:0}},"Total Past Due: "+(totalPastDue>0?"$"+totalPastDue.toLocaleString("en-US",{minimumFractionDigits:2}):"--"))
         ),
         h("div",{style:{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:12}},
-          ...[["0–10 Days",d.due0_10,C.royal,"","$3,600"],["11–30 Days",d.due11_30,C.royal,"","$5,400"],["31–60 Days",d.due31_60,C.royal,"","$18,000"],["61–90 Days",d.due61_90,C.royal,"","$36,000"],["90+ Days",d.due90plus,C.royal,"","$45,000"]].map(function(row){
+          ...[["0–10 Days",d.due0_10,C.royal,"","$300"],["11–30 Days",d.due11_30,C.royal,"","$450"],["31–60 Days",d.due31_60,C.royal,"","$1,500"],["61–90 Days",d.due61_90,C.royal,"","$3,000"],["90+ Days",d.due90plus,C.royal,"","$3,750"]].map(function(row){
             const val=fmt(row[1]);
             const arT=parseFloat(String(d.arTotal||"").replace(/[$,]/g,""));const amt=parseFloat(String(row[1]||"").replace(/[$,]/g,""));
             const pctTxt=(arT>0&&!isNaN(amt))?(amt/arT*100).toFixed(2)+"%":"--";
@@ -1158,7 +1158,7 @@ function CollectionsTab({month,allFin,savePending}){
               h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",margin:"0 0 6px",fontFamily:F}},row[0]),
               h("p",{style:{color:val==="--"?C.muted:row[2],fontSize:22,fontWeight:900,margin:0,fontFamily:F}},val),
               h("div",{style:{marginTop:8,paddingTop:6,borderTop:"1px dashed "+C.border}},
-                h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.08em",margin:"0 0 2px",fontFamily:F}},"Benchmark"),
+                h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.08em",margin:"0 0 2px",fontFamily:F}},"Monthly Benchmark"),
                 h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:8}},
                   h("p",{style:{color:C.orange,fontSize:13,fontWeight:800,margin:0,fontFamily:F}},row[4]),
                   h("p",{style:{color:C.royal,fontSize:13,fontWeight:800,margin:0,fontFamily:F}},pctTxt)
