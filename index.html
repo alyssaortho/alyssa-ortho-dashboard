@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261216170641 -->
+<!DOCTYPE html><!-- v20261216173448 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -991,27 +991,27 @@ function CollectionsTab({month,allFin,savePending}){
   // Delinquent amounts saved in the dashboard itself (Patient AR bottom row, 12/8/26). They fill in only when
   // that month has no delinquent numbers stored yet, so anything typed in Edit Data always wins.
   const COLL_SEED={
-    // "force" = replace older numbers once (Patient AR report run 12/16/26), then anything typed in Edit Data wins
-    December:{force:"2026-12-16",due0_10:"9128.41",due11_30:"9511.56",due31_60:"12308.79",due61_90:"10048.80",due90plus:"66408.81",arTotal:"2698647.00"}
+    // December delinquent amounts from the 12/8 Patient AR report; fills in only where December is empty, so anything typed in Edit Data wins
+    December:{due0_10:"4727.96",due11_30:"12163.20",due31_60:"12116.20",due61_90:"8795.46",due90plus:"39590.36",arTotal:"2650016.69"}
   };
   const [allColl,setAllColl]=useState(()=>{
     var o={};try{const s=localStorage.getItem(COLL_KEY);o=s?JSON.parse(s):{};}catch(e){o={};}
     var revs={};try{revs=JSON.parse(localStorage.getItem("ao_coll_seedrev")||"{}")||{};}catch(e){revs={};}
     var changed=false,revChanged=false;
-    // Undo: the 12/16 numbers were briefly saved under November by mistake; remove them if they are still there
-    if(revs.November==="2026-12-16"){
-      var nv=o.November||{};var bad={due0_10:"9128.41",due11_30:"9511.56",due31_60:"12308.79",due61_90:"10048.80",due90plus:"66408.81",arTotal:"2698647.00"};
-      Object.keys(bad).forEach(function(k){if(nv[k]===bad[k]){nv[k]="";changed=true;}});
-      o.November=nv;delete revs.November;revChanged=true;
-    }
+    // Clean-up: the 12/16 report (run for NOVEMBER) was briefly saved under December and November by mistake. Remove those exact numbers if still present.
+    var bad={due0_10:"9128.41",due11_30:"9511.56",due31_60:"12308.79",due61_90:"10048.80",due90plus:"66408.81",arTotal:"2698647.00"};
+    ["November","December"].forEach(function(m){
+      if(revs[m]==="2026-12-16"){
+        var nv=o[m]||{};
+        Object.keys(bad).forEach(function(k){if(nv[k]===bad[k]){nv[k]="";changed=true;}});
+        o[m]=nv;delete revs[m];revChanged=true;
+      }
+    });
     Object.keys(COLL_SEED).forEach(function(m){
       var cur=o[m]||{};var seed=COLL_SEED[m];var next={...cur};
-      var force=seed.force&&revs[m]!==seed.force;
       Object.keys(seed).forEach(function(k){
-        if(k==="force")return;
-        if(force||cur[k]==null||String(cur[k]).trim()===""){if(next[k]!==seed[k]){next[k]=seed[k];changed=true;}}
+        if(cur[k]==null||String(cur[k]).trim()===""){if(next[k]!==seed[k]){next[k]=seed[k];changed=true;}}
       });
-      if(force){revs[m]=seed.force;revChanged=true;}
       o[m]=next;
     });
     if(revChanged){try{localStorage.setItem("ao_coll_seedrev",JSON.stringify(revs));}catch(e){}}
