@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261214085324 -->
+<!DOCTYPE html><!-- v20261216120506 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -691,6 +691,7 @@ function extractMonthData(labelList,hasBonham){
     })(),
     rrTotal:(()=>{const v=labelMap[norm("Total Number of Recall Ready")];return v!=null?num(v):null;})(),
     p2Total:(()=>{const v=labelMap[norm("Total Number of Phase 2")];return v!=null?num(v):null;})(),
+    rrP2Completed:(()=>{const a=labelMap[norm("Total Number of Recall Ready Kept")],b=labelMap[norm("Total Number of Phase 2 Kept")];if(a==null&&b==null)return null;return (num(a)||0)+(num(b)||0);})(),
     rrP2Sched:(()=>{const a=labelMap[norm("Total Number of Recall Ready")],b=labelMap[norm("Total Number of Phase 2")];if(a==null&&b==null)return null;return (num(a)||0)+(num(b)||0);})(),
     totalRec:num(get("Total Treatment Recommended from All Exam Types  (NP/OBS/RR/2 + All TCs)")),
     tcSds,tcTrc,tcTable,
@@ -1859,7 +1860,8 @@ function Dashboard(){
             h('p',{style:{color:C.subtext,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.12em",margin:"0 0 6px",fontFamily:F}},"OBS / RR / P2"),
             h('div',{style:{display:"flex",alignItems:"baseline",justifyContent:"space-between",margin:"0 0 10px"}},h('p',{style:{color:C.teal,fontSize:48,fontWeight:900,margin:0,fontFamily:F}},d.totalObsCompleted??"--"),h('div',{style:{textAlign:"right"}},
                 h('div',{style:{color:C.muted,fontSize:12,fontWeight:700,fontFamily:F,letterSpacing:"0.06em"}},"RR/P2 Goal: ",h('span',{style:{color:C.orange,fontSize:16,fontWeight:900}},"50")),
-                h('div',{style:{color:C.muted,fontSize:12,fontWeight:700,fontFamily:F,letterSpacing:"0.06em",marginTop:2}},"Sched: ",h('span',{style:{color:d.rrP2Sched==null?C.muted:(d.rrP2Sched>=50?C.navy:C.orange),fontSize:16,fontWeight:900}},d.rrP2Sched??"--"))
+                h('div',{style:{color:C.muted,fontSize:12,fontWeight:700,fontFamily:F,letterSpacing:"0.06em",marginTop:2}},"Sched: ",h('span',{style:{color:d.rrP2Sched==null?C.muted:(d.rrP2Sched>=50?C.navy:C.orange),fontSize:16,fontWeight:900}},d.rrP2Sched??"--")),
+                h('div',{style:{color:C.muted,fontSize:12,fontWeight:700,fontFamily:F,letterSpacing:"0.06em",marginTop:2}},"Completed: ",h('span',{style:{color:d.rrP2Completed==null?C.muted:C.royal,fontSize:16,fontWeight:900}},d.rrP2Completed??"--"))
               )),
             h('div',{style:{display:"grid",gridTemplateColumns:"1fr",gap:8,marginBottom:8}},
               h('div',{style:{background:C.panelAlt,borderRadius:7,padding:"10px 12px",border:"1px solid "+C.border}},
@@ -1881,7 +1883,7 @@ function Dashboard(){
           )
         ),
         h('div',{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16,marginBottom:16}},
-          h(KpiCard,{label:"New Exam Kept — All",value:d.newExamKeptAll,goal:85}),
+          h(KpiCard,{label:"New Exam Kept — All",value:d.newExamKeptAll,goal:85,blue:true}),
           h('div',{style:{display:"flex",flexDirection:"column",gap:8}},
             h(MetricTile,{label:"New Exam Kept — Denison",fixedColor:C.royal,value:d.newExamKeptDenison,goal:85}),
             h(MetricTile,{label:"New Exam Kept — Gainesville",fixedColor:C.royal,value:d.newExamKeptGainesville,goal:85}),
