@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261216120506 -->
+<!DOCTYPE html><!-- v20261216155837 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1859,14 +1859,14 @@ function Dashboard(){
           h('div',{style:{background:C.panel,border:"1px solid "+C.border,borderTop:"4px solid "+C.teal,borderRadius:10,padding:"22px 28px",boxShadow:"0 2px 8px rgba(0,48,135,0.07)"}},
             h('p',{style:{color:C.subtext,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.12em",margin:"0 0 6px",fontFamily:F}},"OBS / RR / P2"),
             h('div',{style:{display:"flex",alignItems:"baseline",justifyContent:"space-between",margin:"0 0 10px"}},h('p',{style:{color:C.teal,fontSize:48,fontWeight:900,margin:0,fontFamily:F}},d.totalObsCompleted??"--"),h('div',{style:{textAlign:"right"}},
-                h('div',{style:{color:C.muted,fontSize:12,fontWeight:700,fontFamily:F,letterSpacing:"0.06em"}},"RR/P2 Goal: ",h('span',{style:{color:C.orange,fontSize:16,fontWeight:900}},"50")),
-                h('div',{style:{color:C.muted,fontSize:12,fontWeight:700,fontFamily:F,letterSpacing:"0.06em",marginTop:2}},"Sched: ",h('span',{style:{color:d.rrP2Sched==null?C.muted:(d.rrP2Sched>=50?C.navy:C.orange),fontSize:16,fontWeight:900}},d.rrP2Sched??"--")),
-                h('div',{style:{color:C.muted,fontSize:12,fontWeight:700,fontFamily:F,letterSpacing:"0.06em",marginTop:2}},"Completed: ",h('span',{style:{color:d.rrP2Completed==null?C.muted:C.royal,fontSize:16,fontWeight:900}},d.rrP2Completed??"--"))
+                h('div',{style:{color:C.royal,fontSize:12,fontWeight:700,fontFamily:F,letterSpacing:"0.06em"}},"RR/P2 Goal: ",h('span',{style:{color:C.royal,fontSize:16,fontWeight:900}},"50")),
+                h('div',{style:{color:C.royal,fontSize:12,fontWeight:700,fontFamily:F,letterSpacing:"0.06em",marginTop:2}},"Sched: ",h('span',{style:{color:C.royal,fontSize:16,fontWeight:900}},d.rrP2Sched??"--")),
+                h('div',{style:{color:C.royal,fontSize:12,fontWeight:700,fontFamily:F,letterSpacing:"0.06em",marginTop:2}},"Completed: ",h('span',{style:{color:C.royal,fontSize:16,fontWeight:900}},d.rrP2Completed??"--"))
               )),
             h('div',{style:{display:"grid",gridTemplateColumns:"1fr",gap:8,marginBottom:8}},
               h('div',{style:{background:C.panelAlt,borderRadius:7,padding:"10px 12px",border:"1px solid "+C.border}},
-                h('p',{style:{color:C.muted,fontSize:9,margin:"0 0 3px",textTransform:"uppercase",letterSpacing:"0.08em",fontFamily:F}},"Kept Rate"),
-                h('p',{style:{color:d.obsKeptAll!=null?accent(d.obsKeptAll,85):C.muted,fontSize:26,fontWeight:900,margin:0,fontFamily:F}},d.obsKeptAll!=null?d.obsKeptAll+"%":"--"),
+                h('p',{style:{color:C.royal,fontSize:9,margin:"0 0 3px",textTransform:"uppercase",letterSpacing:"0.08em",fontFamily:F}},"Kept Rate"),
+                h('p',{style:{color:C.royal,fontSize:26,fontWeight:900,margin:0,fontFamily:F}},d.obsKeptAll!=null?d.obsKeptAll+"%":"--"),
                 h('p',{style:{color:C.muted,fontSize:9,margin:"3px 0 0",fontFamily:F}},"Goal 85%  "+(d.obsKeptAll!=null?((d.obsKeptAll-85)>=0?"▲":"▼")+Math.abs(d.obsKeptAll-85).toFixed(1)+"%":""))
               )
             ),
