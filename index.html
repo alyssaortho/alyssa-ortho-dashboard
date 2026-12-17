@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261216173448 -->
+<!DOCTYPE html><!-- v20261217093456 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -319,7 +319,7 @@ button{cursor:pointer;}
 </style>
 </head>
 <body>
-<div id="root"></div>
+<div id="root"><div style="font-family:'Futura BT','Century Gothic',sans-serif;color:#003087;padding:40px;font-size:16px;font-weight:700">Loading dashboard…</div></div>
 <script>
 const {useState,useEffect,useCallback,createElement:h,Fragment}=React;
 const {BarChart,Bar,XAxis,YAxis,CartesianGrid,Tooltip,ResponsiveContainer,ReferenceLine,PieChart,Pie,Cell}=Recharts;
@@ -2034,7 +2034,106 @@ function Dashboard(){
       h('p',{style:{color:"#a0bddf",fontSize:10,margin:0,fontFamily:F,letterSpacing:"0.06em"}},`DR. ALYSSA ORTHODONTICS · OUTCOMES DASHBOARD 2026 · LIVE FROM GOOGLE SHEETS${lastRefresh?` · Last refreshed ${lastRefresh.toLocaleString()}`:""}`))
   );
 }
-ReactDOM.render(h(Dashboard),document.getElementById('root'));
+// ===== Cloud sync: typed-in entries are saved to a Google Sheet (via Apps Script) so every browser sees the same data =====
+var CloudSync=(function(){
+  var URL_="https://script.google.com/macros/s/AKfycbwo5UmeSh3EyW2iT4z-kBA2NSFluP7h3Fvjo5oUesjqG0oQBT7k-i6MnRQwqjfj2fX1/exec";
+  var TOKEN="AOrtho2026";
+  var CH=40000;                       // a sheet cell holds ~50,000 characters, so long values are split
+  var SKIP={ao_coll_seedrev:1};       // per-browser housekeeping flag, not shared
+  var isSync=function(k){return typeof k==="string"&&k.indexOf("ao_")===0&&!SKIP[k];};
+  var ls=window.localStorage;
+  var rawSet=Storage.prototype.setItem;
+  var timers={},pending={},status="starting";
+  var badge=null;
+  function paint(){
+    if(!badge){badge=document.createElement("div");badge.style.cssText="position:fixed;right:10px;bottom:8px;font:11px 'Futura BT','Century Gothic',sans-serif;color:#7a869a;background:rgba(255,255,255,.9);padding:3px 8px;border-radius:10px;z-index:9999;pointer-events:none";document.body.appendChild(badge);}
+    badge.textContent=status==="ok"?"\u2601 Entries synced":status==="saving"?"\u2601 Saving\u2026":status==="offline"?"\u2601 Offline \u2013 saved on this browser only":"\u2601 Connecting\u2026";
+    badge.style.color=status==="offline"?"#f26b1d":"#7a869a";
+  }
+  function setStatus(s){status=s;try{paint();}catch(e){}}
+  function post(key,value){
+    return fetch(URL_,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:TOKEN,key:key,value:value}),keepalive:value.length<30000}).then(function(r){return r.text();}).then(function(t){var j;try{j=JSON.parse(t);}catch(e){throw new Error("bad reply");}if(j.error)throw new Error(j.error);return j;});
+  }
+  function pushKey(k){
+    var val=ls.getItem(k);if(val==null)val="";
+    var n=Math.max(1,Math.ceil(val.length/CH));
+    var p=Promise.resolve();
+    for(var i=0;i<n;i++){(function(i){
+      var chunk=val.slice(i*CH,(i+1)*CH);
+      p=p.then(function(){return post(k+"~"+i,i===0?("c"+n+"|"+chunk):chunk);});
+    })(i);}
+    return p;
+  }
+  var chain=Promise.resolve();
+  function flush(k){
+    delete timers[k];
+    setStatus("saving");
+    chain=chain.then(function(){return pushKey(k);}).then(function(){delete pending[k];if(!Object.keys(pending).length&&!Object.keys(timers).length)setStatus("ok");}).catch(function(e){pending[k]=1;setStatus("offline");setTimeout(function(){if(pending[k]&&!timers[k])schedule(k,0);},30000);});
+  }
+  function schedule(k,ms){
+    pending[k]=1;
+    if(timers[k])clearTimeout(timers[k]);
+    timers[k]=setTimeout(function(){flush(k);},ms==null?700:ms);
+  }
+  Storage.prototype.setItem=function(k,v){
+    rawSet.call(this,k,v);
+    if(this===ls&&isSync(k))schedule(k);
+  };
+  window.addEventListener("pagehide",function(){Object.keys(timers).forEach(function(k){clearTimeout(timers[k]);flush(k);});});
+  // Merge a cloud entry with this browser's entry: newer savedAt wins, otherwise the cloud copy wins; months or weeks only one side has are kept.
+  function mergeEntry(c,l){
+    if(c===undefined||c===null)return l;
+    if(l===undefined||l===null)return c;
+    if(typeof c!=="object"||typeof l!=="object"||Array.isArray(c)||Array.isArray(l))return c;
+    if(c.savedAt||l.savedAt){
+      if(c.savedAt&&l.savedAt)return String(l.savedAt)>String(c.savedAt)?l:c;
+      return c.savedAt?c:l;
+    }
+    var out={},keys={};Object.keys(c).forEach(function(k){keys[k]=1;});Object.keys(l).forEach(function(k){keys[k]=1;});
+    Object.keys(keys).forEach(function(k){out[k]=mergeEntry(c[k],l[k]);});
+    return out;
+  }
+  function mergeVal(c,l){
+    if(l==null||l===c)return c;
+    try{var cj=JSON.parse(c),lj=JSON.parse(l);
+      if(cj&&lj&&typeof cj==="object"&&typeof lj==="object")return JSON.stringify(mergeEntry(cj,lj));}catch(e){}
+    return c;
+  }
+  function sync(){
+    setStatus("starting");
+    return fetch(URL_+"?token="+encodeURIComponent(TOKEN)).then(function(r){return r.json();}).then(function(cloud){
+      if(!cloud||cloud.error)throw new Error((cloud&&cloud.error)||"no data");
+      var vals={};
+      Object.keys(cloud).forEach(function(k){
+        var m=k.match(/^(.*)~0$/);if(!m)return;
+        var b=m[1],mm=String(cloud[k]).match(/^c(\d+)\|([\s\S]*)$/);if(!mm)return;
+        var n=+mm[1],s=mm[2];
+        for(var i=1;i<n;i++){var x=cloud[b+"~"+i];s+=(x==null?"":String(x));}
+        vals[b]=s;
+      });
+      var up=[];
+      Object.keys(vals).forEach(function(k){
+        if(!isSync(k))return;
+        var loc=ls.getItem(k),merged=mergeVal(vals[k],loc);
+        if(merged!==loc)rawSet.call(ls,k,merged);
+        if(merged!==vals[k])up.push(k);
+      });
+      for(var i=0;i<ls.length;i++){var k=ls.key(i);if(isSync(k)&&!(k in vals))up.push(k);}
+      up.forEach(function(k){schedule(k,300);});
+      if(!up.length)setStatus("ok");
+    }).catch(function(e){setStatus("offline");});
+  }
+  return {sync:sync,_mergeEntry:mergeEntry,_mergeVal:mergeVal};
+})();
+
+// Load the shared entries first (waits up to 6 s), then draw the dashboard
+(function(){
+  var root=document.getElementById('root');
+  var started=false;
+  function go(){if(started)return;started=true;ReactDOM.render(h(Dashboard),root);}
+  var wait=new Promise(function(res){setTimeout(res,6000);});
+  Promise.race([CloudSync.sync(),wait]).then(go,go);
+})();
 </script>
 </body>
 </html>
