@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261221104645 -->
+<!DOCTYPE html><!-- v20261221105020 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1172,8 +1172,7 @@ function CollectionsTab({month,allFin,savePending}){
         h("div",{style:{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:12}},
           ...[["0–10 Days",d.due0_10,C.royal,"","$300"],["11–30 Days",d.due11_30,C.royal,"","$450"],["31–60 Days",d.due31_60,C.royal,"","$1,500"],["61–90 Days",d.due61_90,C.royal,"","$3,000"],["90+ Days",d.due90plus,C.royal,"","$3,750"]].map(function(row){
             const val=fmt(row[1]);
-            const arT=parseFloat(String(d.arTotal||"").replace(/[$,]/g,""));const amt=parseFloat(String(row[1]||"").replace(/[$,]/g,""));
-            const pctTxt=(arT>0&&!isNaN(amt))?(amt/arT*100).toFixed(2)+"%":"--";
+            const pctTxt={"0–10 Days":"1.00%","11–30 Days":"0.75%","31–60 Days":"0.50%","61–90 Days":"0.50%","90+ Days":"0.25%"}[row[0]]||"--";
             return h("div",{key:row[0],style:{background:C.panelAlt,border:"1px solid "+C.border,borderTop:"3px solid "+row[2],borderRadius:8,padding:"14px 16px"}},
               h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",margin:"0 0 6px",fontFamily:F}},row[0]),
               h("p",{style:{color:val==="--"?C.muted:row[2],fontSize:22,fontWeight:900,margin:0,fontFamily:F}},val),
@@ -1183,7 +1182,7 @@ function CollectionsTab({month,allFin,savePending}){
                   h("p",{style:{color:C.orange,fontSize:13,fontWeight:800,margin:0,fontFamily:F}},row[4]),
                   h("p",{style:{color:C.royal,fontSize:13,fontWeight:800,margin:0,fontFamily:F}},pctTxt)
                 ),
-                h("p",{style:{color:C.muted,fontSize:9,margin:"2px 0 0",textAlign:"right",fontFamily:F}},"% of total AR")
+                h("p",{style:{color:C.muted,fontSize:9,margin:"2px 0 0",textAlign:"right",fontFamily:F}},"of production")
               )
             );
           })
