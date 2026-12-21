@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261221105020 -->
+<!DOCTYPE html><!-- v20261221105411 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1021,6 +1021,13 @@ function CollectionsTab({month,allFin,savePending}){
     if(changed){try{localStorage.setItem(COLL_KEY,JSON.stringify(o));}catch(e){}}
     return o;
   });
+  // Cumulative (year-to-date) production from the 2026 Goals / Performance sheet: the base for the past-due benchmark %
+  const [prodG,setProdG]=useState(null);
+  useEffect(()=>{let live=true;fetchGoalsSheet().then(r=>{if(live&&r&&r.finalProd)setProdG(r.finalProd);});return()=>{live=false;};},[]);
+  const mIdx=MONTH_KEYS.indexOf(month);
+  let prodBase=null,prodNote="";
+  if(prodG&&mIdx>=0){let t=0,cnt=0,last=-1;for(let i=0;i<=mIdx;i++){if(prodG[i]!=null&&prodG[i]>0){t+=prodG[i];cnt++;last=i;}}if(cnt>0){prodBase=t;prodNote="Year-to-date production, Jan–"+MONTH_KEYS[last].slice(0,3);}}
+  if(prodBase==null&&mIdx>=0){prodBase=300000*(mIdx+1);prodNote="Plan production ($300,000 a month), Jan–"+MONTH_KEYS[mIdx].slice(0,3);}
   const [editing,setEditing]=useState(false);
   const [form,setForm]=useState(EMPTY_COLL());
   const tryPin=()=>{
@@ -1167,26 +1174,35 @@ function CollectionsTab({month,allFin,savePending}){
       h("div",{style:{background:C.panel,border:"1px solid "+C.border,borderRadius:10,padding:"22px 26px",boxShadow:"0 2px 8px rgba(0,48,135,0.07)"}},
         h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:18}},
           h("p",{style:{color:C.subtext,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.12em",margin:0,fontFamily:F}},"Past Due Timeframes"),
-          h("p",{style:{color:C.orange,fontSize:13,fontWeight:700,fontFamily:F,margin:0}},"Total Past Due: "+(totalPastDue>0?"$"+totalPastDue.toLocaleString("en-US",{minimumFractionDigits:2}):"--"))
+          h("p",{style:{color:C.orange,fontSize:13,fontWeight:700,fontFamily:F,margin:0}},"Total Past Due: "+(totalPastDue>0?"$"+totalPastDue.toLocaleString("en-US",{minimumFractionDigits:2})+(prodBase?"  ·  "+(totalPastDue/prodBase*100).toFixed(2)+"% of production  (benchmark 3.00%)":""):"--"))
         ),
         h("div",{style:{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:12}},
-          ...[["0–10 Days",d.due0_10,C.royal,"","$300"],["11–30 Days",d.due11_30,C.royal,"","$450"],["31–60 Days",d.due31_60,C.royal,"","$1,500"],["61–90 Days",d.due61_90,C.royal,"","$3,000"],["90+ Days",d.due90plus,C.royal,"","$3,750"]].map(function(row){
+          ...[["0–10 Days",d.due0_10,0.10],["11–30 Days",d.due11_30,0.15],["31–60 Days",d.due31_60,0.50],["61–90 Days",d.due61_90,1.00],["90+ Days",d.due90plus,1.25]].map(function(row){
             const val=fmt(row[1]);
-            const pctTxt={"0–10 Days":"1.00%","11–30 Days":"0.75%","31–60 Days":"0.50%","61–90 Days":"0.50%","90+ Days":"0.25%"}[row[0]]||"--";
-            return h("div",{key:row[0],style:{background:C.panelAlt,border:"1px solid "+C.border,borderTop:"3px solid "+row[2],borderRadius:8,padding:"14px 16px"}},
+            const amt=parseFloat(String(row[1]||"").replace(/[$,]/g,""));
+            const hasAmt=!isNaN(amt)&&String(row[1]||"").trim()!=="";
+            const actPct=(hasAmt&&prodBase)?amt/prodBase*100:null;
+            const benchAmt=prodBase?prodBase*row[2]/100:null;
+            const ok=actPct!=null&&actPct<=row[2]+1e-9;
+            return h("div",{key:row[0],style:{background:C.panelAlt,border:"1px solid "+C.border,borderTop:"3px solid "+C.royal,borderRadius:8,padding:"14px 16px"}},
               h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.1em",margin:"0 0 6px",fontFamily:F}},row[0]),
-              h("p",{style:{color:val==="--"?C.muted:row[2],fontSize:22,fontWeight:900,margin:0,fontFamily:F}},val),
+              h("p",{style:{color:C.muted,fontSize:9,margin:"0 0 1px",fontFamily:F}},"Actual $"),
+              h("p",{style:{color:val==="--"?C.muted:C.royal,fontSize:22,fontWeight:900,margin:0,fontFamily:F}},val),
+              h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginTop:6}},
+                h("span",{style:{color:C.muted,fontSize:9,fontFamily:F}},"Actual %"),
+                h("span",{style:{color:actPct==null?C.muted:(ok?"#1e9e4a":C.orange),fontSize:16,fontWeight:900,fontFamily:F}},actPct==null?"--":actPct.toFixed(2)+"%")
+              ),
               h("div",{style:{marginTop:8,paddingTop:6,borderTop:"1px dashed "+C.border}},
-                h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.08em",margin:"0 0 2px",fontFamily:F}},"Monthly Benchmark"),
+                h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.08em",margin:"0 0 2px",fontFamily:F}},"Benchmark"),
                 h("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"baseline",gap:8}},
-                  h("p",{style:{color:C.orange,fontSize:13,fontWeight:800,margin:0,fontFamily:F}},row[4]),
-                  h("p",{style:{color:C.royal,fontSize:13,fontWeight:800,margin:0,fontFamily:F}},pctTxt)
-                ),
-                h("p",{style:{color:C.muted,fontSize:9,margin:"2px 0 0",textAlign:"right",fontFamily:F}},"of production")
+                  h("span",{style:{color:C.orange,fontSize:16,fontWeight:900,fontFamily:F}},row[2].toFixed(2)+"%"),
+                  h("span",{style:{color:C.orange,fontSize:12,fontWeight:800,fontFamily:F}},benchAmt!=null?"$"+Math.round(benchAmt).toLocaleString("en-US"):"--")
+                )
               )
             );
           })
-        )
+        ),
+        h("p",{style:{color:C.muted,fontSize:10,fontFamily:F,margin:"12px 0 0",lineHeight:1.5}},"Benchmarks are a % of cumulative production ("+prodNote+(prodBase?" = $"+Math.round(prodBase).toLocaleString("en-US"):"")+"), so the dollar benchmark grows each month. 0.10% + 0.15% + 0.50% + 1.00% + 1.25% = 3.00%, which is 100% minus the 97% collection efficiency goal. Actual % = past-due $ ÷ the same production. Green = at or under benchmark.")
       ),
       d.savedAt&&h("p",{style:{color:C.muted,fontSize:10,fontFamily:F,margin:"12px 0 0",textAlign:"right"}},"Last updated: "+new Date(d.savedAt).toLocaleString())
     )
