@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261221105411 -->
+<!DOCTYPE html><!-- v20261221110758 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1023,11 +1023,14 @@ function CollectionsTab({month,allFin,savePending}){
   });
   // Cumulative (year-to-date) production from the 2026 Goals / Performance sheet: the base for the past-due benchmark %
   const [prodG,setProdG]=useState(null);
-  useEffect(()=>{let live=true;fetchGoalsSheet().then(r=>{if(live&&r&&r.finalProd)setProdG(r.finalProd);});return()=>{live=false;};},[]);
+  const [collG,setCollG]=useState(null);
+  useEffect(()=>{let live=true;fetchGoalsSheet().then(r=>{if(live&&r){if(r.finalProd)setProdG(r.finalProd);if(r.coll)setCollG(r.coll);}});return()=>{live=false;};},[]);
   const mIdx=MONTH_KEYS.indexOf(month);
   let prodBase=null,prodNote="";
   if(prodG&&mIdx>=0){let t=0,cnt=0,last=-1;for(let i=0;i<=mIdx;i++){if(prodG[i]!=null&&prodG[i]>0){t+=prodG[i];cnt++;last=i;}}if(cnt>0){prodBase=t;prodNote="Year-to-date production, Jan–"+MONTH_KEYS[last].slice(0,3);}}
   if(prodBase==null&&mIdx>=0){prodBase=300000*(mIdx+1);prodNote="Plan production ($300,000 a month), Jan–"+MONTH_KEYS[mIdx].slice(0,3);}
+  const goalInfo=collGoalFor(mIdx,collG);
+  const effGoal=goalInfo.goal;
   const [editing,setEditing]=useState(false);
   const [form,setForm]=useState(EMPTY_COLL());
   const tryPin=()=>{
@@ -1082,7 +1085,7 @@ function CollectionsTab({month,allFin,savePending}){
       h("div",{style:{background:C.panel,border:"1px solid "+C.border,borderRadius:12,padding:"28px 30px",boxShadow:"0 2px 8px rgba(0,48,135,0.07)"}},
         h("p",{style:{color:C.subtext,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.12em",margin:"0 0 20px",fontFamily:F}},"Collection Summary"),
         Field({fkey:"collectionRate",label:"Collection Rate %",hint:"e.g. 98.50",prefix:"%",noDollar:true}),
-        Field({fkey:"collectionGoal",label:"Collection Goal",hint:"September default: 325,309.81"}),
+        Field({fkey:"collectionGoal",label:"Collection Goal",hint:"Leave blank for the automatic goal: $287,500 + any shortfall carried over from last month"}),
         Field({fkey:"orthoFiFees",label:"OrthoFi Fees"}),
         Field({fkey:"collectionSummary1",label:"Collection Summary"}),
         Field({fkey:"sunbitProduction",label:"Sunbit Production"}),
@@ -1133,15 +1136,16 @@ function CollectionsTab({month,allFin,savePending}){
         ),
         h("div",{style:{background:C.panel,border:"1px solid "+C.border,borderTop:"4px solid "+C.royal,borderRadius:10,padding:"24px 28px",boxShadow:"0 2px 8px rgba(0,48,135,0.07)",display:"flex",flexDirection:"column",justifyContent:"center"}},
           h("p",{style:{color:C.subtext,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.12em",margin:"0 0 8px",fontFamily:F}},"Collection Total"),
-          h("p",{style:{color:d.collectionTotal?((function(){var t=parseFloat(String(d.collectionTotal).replace(/[$,]/g,""))||0,g=parseFloat(String(d.collectionGoal||"0").replace(/[$,]/g,""))||0;return (t&&g&&t>=g)?"#1e9e4a":C.royal;})()):C.muted,fontSize:52,fontWeight:900,margin:0,lineHeight:1,fontFamily:F}},fmt(d.collectionTotal)),
+          h("p",{style:{color:d.collectionTotal?((function(){var t=parseFloat(String(d.collectionTotal).replace(/[$,]/g,""))||0,g=effGoal;return (t&&g&&t>=g)?"#1e9e4a":C.royal;})()):C.muted,fontSize:52,fontWeight:900,margin:0,lineHeight:1,fontFamily:F}},fmt(d.collectionTotal)),
           h("p",{style:{color:C.muted,fontSize:10,fontFamily:F,margin:"8px 0 0"}},"Summary + Sunbit Deposit − Sunbit Production − OrthoFi Fees")
         ),
         h("div",{style:{background:C.panel,border:"1px solid "+C.border,borderTop:"4px solid "+C.royal,borderRadius:10,padding:"24px 28px",boxShadow:"0 2px 8px rgba(0,48,135,0.07)",display:"flex",flexDirection:"column",justifyContent:"center"}},
           h("p",{style:{color:C.subtext,fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.12em",margin:"0 0 8px",fontFamily:F}},"Collection Goal"),
-          h("p",{style:{color:d.collectionGoal?C.royal:C.muted,fontSize:52,fontWeight:900,margin:0,lineHeight:1,fontFamily:F}},fmt(d.collectionGoal)),
+          h("p",{style:{color:C.royal,fontSize:52,fontWeight:900,margin:0,lineHeight:1,fontFamily:F}},fmt(effGoal)),
+          h("p",{style:{color:C.muted,fontSize:10,fontFamily:F,margin:"6px 0 0"}},goalInfo.manual?"Goal entered manually":(goalInfo.carry>0?"$287,500 + $"+Math.round(goalInfo.carry).toLocaleString("en-US")+" carried over from last month":"Standard monthly goal ($287,500)")),
           (()=>{
             const tot=parseFloat((d.collectionTotal||"0").replace(/[$,]/g,""))||0;
-            const goal=parseFloat((d.collectionGoal||"0").replace(/[$,]/g,""))||0;
+            const goal=effGoal;
             if(!tot||!goal)return h("p",{style:{color:C.muted,fontSize:10,fontFamily:F,margin:"8px 0 0"}},"Enter data to see variance");
             const diff=tot-goal;
             const col=diff>=0?"#1e9e4a":C.orange;
@@ -1521,6 +1525,20 @@ function collStats(m){
     return {total:total,goal:goal,pct:(total!=null&&goal)?Math.round(total/goal*1000)/10:null,eff:eff,effMax:n(mo.effMax)};
   }catch(e){return {total:null,goal:null,pct:null,eff:null};}
 }
+// Monthly collection goal: $287,500 is the floor. Whatever a month falls short of its goal is added to the next month's goal;
+// collecting more than the goal never lowers the next month's goal. A goal typed in Edit Data for a month is used as that month's goal.
+function collGoalFor(mi,sheetColl){
+  var BASE=287500,goal=BASE;
+  for(var i=0;i<=mi&&i<12;i++){
+    var st=collStats(MONTH_KEYS[i]);
+    var manual=(st.goal!=null&&st.goal>0)?st.goal:null;
+    var g=manual!=null?manual:goal;
+    if(i===mi)return {goal:g,carry:manual!=null?0:Math.max(0,g-BASE),manual:manual!=null};
+    var c=(sheetColl&&sheetColl[i]!=null)?sheetColl[i]:st.total;
+    goal=(c==null)?BASE:BASE+Math.max(0,g-c);
+  }
+  return {goal:BASE,carry:0,manual:false};
+}
 const GOALS_ID="1X7udDXATHRGLGoBUVktlr7QFyOqVq-08Yh66INH6hOk";
 const GOALS_GID="1406626921";
 const GOALS_COLS=[2,3,4,6,7,8,10,11,12,14,15,16];
@@ -1789,7 +1807,7 @@ function Dashboard(){
           h(StartsCard,{month,d,allFin,savePending}),
           h(RGCard,{month,allFin,savePending}),
           h(KpiCard,{label:"Conversion %",value:d.eomTotal,goal:70,large:true,blue:true}),
-          h(KpiCard,{label:"Collections — % of Goal",value:(function(){var i=MONTH_KEYS.indexOf(month);var v=goalsData&&goalsData.coll?goalsData.coll[i]:null;return v!=null?Math.round(v/287500*1000)/10:collStats(month).pct;})(),goal:100,large:true,blue:true}),
+          h(KpiCard,{label:"Collections — % of Goal",value:(function(){var i=MONTH_KEYS.indexOf(month);var gi=collGoalFor(i,goalsData&&goalsData.coll);var v=goalsData&&goalsData.coll?goalsData.coll[i]:null;if(v==null)v=collStats(month).total;return v!=null&&gi.goal?Math.round(v/gi.goal*1000)/10:null;})(),goal:100,large:true,blue:true}),
           h(KpiCard,{label:"Collection Efficiency",value:(function(){var i=MONTH_KEYS.indexOf(month);var v=goalsData&&goalsData.eff?goalsData.eff[i]:null;return v!=null?goalPct(v):collStats(month).eff;})(),goal:97,large:true,blue:true})
         ),
         h('div',{style:{background:C.panel,border:"1px solid "+C.border,borderRadius:8,padding:"10px 16px",marginBottom:8}},
