@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261221131414 -->
+<!DOCTYPE html><!-- v20261221134629 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1192,19 +1192,19 @@ function CollectionsTab({month,allFin,savePending}){
               h("div",{style:{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}},
                 h("div",null,
                   h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.08em",margin:"0 0 2px",fontFamily:F}},"Actual"),
-                  h("p",{style:{color:val==="--"?C.muted:C.royal,fontSize:18,fontWeight:900,margin:0,lineHeight:1.15,fontFamily:F}},val),
-                  h("p",{style:{color:actPct==null?C.muted:(ok?"#1e9e4a":C.orange),fontSize:18,fontWeight:900,margin:"3px 0 0",lineHeight:1.15,fontFamily:F}},actPct==null?"--":actPct.toFixed(2)+"%")
+                  h("p",{style:{color:val==="--"?C.muted:(actPct!=null&&!ok?C.orange:C.royal),fontSize:18,fontWeight:900,margin:0,lineHeight:1.15,fontFamily:F}},val),
+                  h("p",{style:{color:actPct==null?C.muted:(ok?C.royal:C.orange),fontSize:18,fontWeight:900,margin:"3px 0 0",lineHeight:1.15,fontFamily:F}},actPct==null?"--":actPct.toFixed(2)+"%")
                 ),
                 h("div",{style:{borderLeft:"1px dashed "+C.border,paddingLeft:10}},
                   h("p",{style:{color:C.muted,fontSize:9,fontWeight:700,textTransform:"uppercase",letterSpacing:"0.08em",margin:"0 0 2px",fontFamily:F}},"Benchmark"),
-                  h("p",{style:{color:C.orange,fontSize:18,fontWeight:900,margin:0,lineHeight:1.15,fontFamily:F}},benchAmt!=null?"$"+Math.round(benchAmt).toLocaleString("en-US"):"--"),
-                  h("p",{style:{color:C.orange,fontSize:18,fontWeight:900,margin:"3px 0 0",lineHeight:1.15,fontFamily:F}},row[2].toFixed(2)+"%")
+                  h("p",{style:{color:C.royal,fontSize:18,fontWeight:900,margin:0,lineHeight:1.15,fontFamily:F}},benchAmt!=null?"$"+Math.round(benchAmt).toLocaleString("en-US"):"--"),
+                  h("p",{style:{color:C.royal,fontSize:18,fontWeight:900,margin:"3px 0 0",lineHeight:1.15,fontFamily:F}},row[2].toFixed(2)+"%")
                 )
               )
             );
           })
         ),
-        h("p",{style:{color:C.muted,fontSize:10,fontFamily:F,margin:"12px 0 0",lineHeight:1.5}},"Benchmarks are a % of the monthly collection goal ("+prodNote+(prodBase?" = $"+Math.round(prodBase).toLocaleString("en-US"):"")+"). 0.10% + 0.15% + 0.50% + 1.00% + 1.25% = 3.00%, which is 100% minus the 97% collection efficiency goal. Actual % = past-due $ ÷ the same base. Green = at or under benchmark.")
+        h("p",{style:{color:C.muted,fontSize:10,fontFamily:F,margin:"12px 0 0",lineHeight:1.5}},"Benchmarks are a % of the monthly collection goal ("+prodNote+(prodBase?" = $"+Math.round(prodBase).toLocaleString("en-US"):"")+"). 0.10% + 0.15% + 0.50% + 1.00% + 1.25% = 3.00%, which is 100% minus the 97% collection efficiency goal. Actual % = past-due $ ÷ the same base. Orange = actual is above benchmark.")
       ),
       d.savedAt&&h("p",{style:{color:C.muted,fontSize:10,fontFamily:F,margin:"12px 0 0",textAlign:"right"}},"Last updated: "+new Date(d.savedAt).toLocaleString())
     )
