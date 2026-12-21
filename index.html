@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261221134629 -->
+<!DOCTYPE html><!-- v20261221142742 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1204,7 +1204,7 @@ function CollectionsTab({month,allFin,savePending}){
             );
           })
         ),
-        h("p",{style:{color:C.muted,fontSize:10,fontFamily:F,margin:"12px 0 0",lineHeight:1.5}},"Benchmarks are a % of the monthly collection goal ("+prodNote+(prodBase?" = $"+Math.round(prodBase).toLocaleString("en-US"):"")+"). 0.10% + 0.15% + 0.50% + 1.00% + 1.25% = 3.00%, which is 100% minus the 97% collection efficiency goal. Actual % = past-due $ ÷ the same base. Orange = actual is above benchmark.")
+        h("p",{style:{color:C.muted,fontSize:10,fontFamily:F,margin:"12px 0 0",lineHeight:1.5}},"Benchmarks are a % of the monthly collection goal of $287,500. 0.10% + 0.15% + 0.50% + 1.00% + 1.25% = 3.00%, which is 100% minus the 97% collection efficiency goal. Orange = actual is above benchmark.")
       ),
       d.savedAt&&h("p",{style:{color:C.muted,fontSize:10,fontFamily:F,margin:"12px 0 0",textAlign:"right"}},"Last updated: "+new Date(d.savedAt).toLocaleString())
     )
