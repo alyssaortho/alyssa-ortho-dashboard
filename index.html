@@ -1,4 +1,4 @@
-<!DOCTYPE html><!-- v20261221142742 -->
+<!DOCTYPE html><!-- v20261223154641 -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -991,8 +991,8 @@ function CollectionsTab({month,allFin,savePending}){
   // Delinquent amounts saved in the dashboard itself (Patient AR bottom row, 12/8/26). They fill in only when
   // that month has no delinquent numbers stored yet, so anything typed in Edit Data always wins.
   const COLL_SEED={
-    // December delinquent amounts from the Patient AR report run 12/21/26. "force" replaces older December numbers once (the marker is saved with the data, so it applies once everywhere); after that anything typed in Edit Data wins
-    December:{force:"2026-12-21",due0_10:"10285.32",due11_30:"8996.00",due31_60:"10937.81",due61_90:"9962.74",due90plus:"43673.57",arTotal:"2644010.48"}
+    // December delinquent amounts from the Patient AR report run 12/23/26. "force" replaces older December numbers once (the marker is saved with the data, so it applies once everywhere); after that anything typed in Edit Data wins
+    December:{force:"2026-12-23",due0_10:"7924.73",due11_30:"8974.94",due31_60:"11104.18",due61_90:"9793.85",due90plus:"42905.52",arTotal:"2581324.44"}
   };
   const [allColl,setAllColl]=useState(()=>{
     var o={};try{const s=localStorage.getItem(COLL_KEY);o=s?JSON.parse(s):{};}catch(e){o={};}
